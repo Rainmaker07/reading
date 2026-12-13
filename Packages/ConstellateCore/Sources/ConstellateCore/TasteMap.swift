@@ -64,31 +64,39 @@ public enum ForceLayout {
                 dy[edge.b] += oy / distance * force
             }
             for i in 0..<nodeCount {
-                dx[i] += (0.5 - positions[i].x) * 0.15
-                dy[i] += (0.5 - positions[i].y) * 0.15
+                dx[i] += (0.5 - positions[i].x) * 0.4
+                dy[i] += (0.5 - positions[i].y) * 0.4
                 let length = max((dx[i] * dx[i] + dy[i] * dy[i]).squareRoot(), 0.0001)
                 let step = min(length, temperature)
-                positions[i].x = min(max(positions[i].x + dx[i] / length * step, 0), 1)
-                positions[i].y = min(max(positions[i].y + dy[i] / length * step, 0), 1)
+                // No clamping here: pinning books to the walls collapsed clusters into lines.
+                positions[i].x += dx[i] / length * step
+                positions[i].y += dy[i] / length * step
             }
             temperature = max(temperature * 0.98, 0.002)
         }
         return fit(positions, margin: 0.1)
     }
 
-    /// Scales the points evenly to fill the square, keeping a margin and the layout's proportions.
-    static func fit(_ points: [LayoutPoint], margin: Double) -> [LayoutPoint] {
+    /// Scales the points to fill the square, keeping a margin. Proportions are kept, except that a
+    /// wide or tall layout may be stretched by up to `maxStretch` so it fills a portrait screen.
+    static func fit(_ points: [LayoutPoint], margin: Double, maxStretch: Double = 1.8) -> [LayoutPoint] {
         guard let minX = points.map(\.x).min(), let maxX = points.map(\.x).max(),
               let minY = points.map(\.y).min(), let maxY = points.map(\.y).max() else { return points }
         let width = maxX - minX
         let height = maxY - minY
-        let extent = max(width, height)
-        guard extent > 0.0001 else { return points.map { _ in LayoutPoint(x: 0.5, y: 0.5) } }
-        let scale = (1 - 2 * margin) / extent
-        let offsetX = 0.5 - (minX + width / 2) * scale
-        let offsetY = 0.5 - (minY + height / 2) * scale
+        guard max(width, height) > 0.0001 else { return points.map { _ in LayoutPoint(x: 0.5, y: 0.5) } }
+        let span = 1 - 2 * margin
+        var scaleX = span / max(width, 0.0001)
+        var scaleY = span / max(height, 0.0001)
+        if scaleY > scaleX {
+            scaleY = min(scaleY, scaleX * maxStretch)
+        } else {
+            scaleX = min(scaleX, scaleY * maxStretch)
+        }
+        let offsetX = 0.5 - (minX + width / 2) * scaleX
+        let offsetY = 0.5 - (minY + height / 2) * scaleY
         return points.map { point in
-            LayoutPoint(x: point.x * scale + offsetX, y: point.y * scale + offsetY)
+            LayoutPoint(x: point.x * scaleX + offsetX, y: point.y * scaleY + offsetY)
         }
     }
 }

@@ -194,6 +194,21 @@ final class TasteMapTests: XCTestCase {
         XCTAssertLessThan(distance(first[0], first[1]), distance(first[0], first[2]))
     }
 
+    func testClusterSpreadsInBothDirections() {
+        // A ring of four books must form a shape, not a line along a wall.
+        let ring = [
+            GraphEdge(a: 0, b: 1, weight: 0.7), GraphEdge(a: 1, b: 2, weight: 0.7),
+            GraphEdge(a: 2, b: 3, weight: 0.7), GraphEdge(a: 3, b: 0, weight: 0.7)
+        ]
+        let points = ForceLayout.layout(nodeCount: 4, edges: ring)
+        let xs = points.map(\.x)
+        let ys = points.map(\.y)
+        XCTAssertGreaterThan((xs.max() ?? 0) - (xs.min() ?? 0), 0.3)
+        XCTAssertGreaterThan((ys.max() ?? 0) - (ys.min() ?? 0), 0.3)
+        let sameColumn = Set(xs.map { ($0 * 100).rounded() }).count == 1
+        XCTAssertFalse(sameColumn)
+    }
+
     func testClustersGetLabels() {
         let dreamy = TagRef(.mood, "Dreamy")
         let lyrical = TagRef(.style, "Lyrical prose")
