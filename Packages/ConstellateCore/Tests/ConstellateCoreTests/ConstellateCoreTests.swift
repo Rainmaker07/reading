@@ -209,6 +209,24 @@ final class TasteMapTests: XCTestCase {
         XCTAssertFalse(sameColumn)
     }
 
+    func testDeclutterSeparatesStackedBooks() {
+        let stacked = [LayoutPoint(x: 100, y: 100), LayoutPoint(x: 100, y: 100), LayoutPoint(x: 110, y: 105)]
+        let spread = ForceLayout.declutter(stacked, minDX: 80, minDY: 40, minX: 0, maxX: 300, minY: 0, maxY: 300)
+        XCTAssertEqual(spread.count, 3)
+        for i in 0..<3 {
+            for j in (i + 1)..<3 {
+                let farAcross = abs(spread[i].x - spread[j].x) >= 79
+                let farDown = abs(spread[i].y - spread[j].y) >= 39
+                XCTAssertTrue(farAcross || farDown, "Books \(i) and \(j) still overlap")
+            }
+        }
+        for point in spread {
+            XCTAssertTrue((0...300).contains(point.x))
+            XCTAssertTrue((0...300).contains(point.y))
+        }
+        XCTAssertEqual(spread, ForceLayout.declutter(stacked, minDX: 80, minDY: 40, minX: 0, maxX: 300, minY: 0, maxY: 300))
+    }
+
     func testClustersGetLabels() {
         let dreamy = TagRef(.mood, "Dreamy")
         let lyrical = TagRef(.style, "Lyrical prose")
@@ -224,6 +242,7 @@ final class TasteMapTests: XCTestCase {
         XCTAssertEqual(map.nodes.count, 4)
         XCTAssertEqual(map.edges.count, 2)
         XCTAssertEqual(Set(map.labels.map(\.title)), ["Found family", "Dreamy"])
+        XCTAssertTrue(map.labels.allSatisfy { $0.members.count == 2 })
         XCTAssertEqual(TasteMap.components(nodeCount: 3, edges: [GraphEdge(a: 0, b: 2, weight: 1)]), [[0, 2], [1]])
     }
 

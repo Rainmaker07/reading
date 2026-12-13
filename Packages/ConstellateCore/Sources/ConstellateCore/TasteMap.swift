@@ -77,6 +77,49 @@ public enum ForceLayout {
         return fit(positions, margin: 0.1)
     }
 
+    /// Nudges points apart until no two are closer than `minDX` across and `minDY` down at once,
+    /// so a star and its title never sit on top of another. Works in any units (the app uses pixels).
+    /// Points stay inside the given bounds. Identical points separate by index, so the result is stable.
+    public static func declutter(
+        _ points: [LayoutPoint],
+        minDX: Double, minDY: Double,
+        minX: Double, maxX: Double, minY: Double, maxY: Double,
+        passes: Int = 80
+    ) -> [LayoutPoint] {
+        var p = points
+        guard p.count > 1 else { return p }
+        for _ in 0..<passes {
+            var moved = false
+            for i in 0..<p.count {
+                for j in (i + 1)..<p.count {
+                    let dx = p[j].x - p[i].x
+                    let dy = p[j].y - p[i].y
+                    let overlapX = minDX - abs(dx)
+                    let overlapY = minDY - abs(dy)
+                    guard overlapX > 0, overlapY > 0 else { continue }
+                    moved = true
+                    if overlapY / minDY <= overlapX / minDX {
+                        let push = overlapY / 2 + 0.5
+                        let sign = dy >= 0 ? 1.0 : -1.0
+                        p[i].y -= sign * push
+                        p[j].y += sign * push
+                    } else {
+                        let push = overlapX / 2 + 0.5
+                        let sign = dx >= 0 ? 1.0 : -1.0
+                        p[i].x -= sign * push
+                        p[j].x += sign * push
+                    }
+                }
+            }
+            for i in p.indices {
+                p[i].x = min(max(p[i].x, minX), maxX)
+                p[i].y = min(max(p[i].y, minY), maxY)
+            }
+            if !moved { break }
+        }
+        return p
+    }
+
     /// Scales the points to fill the square, keeping a margin. Proportions are kept, except that a
     /// wide or tall layout may be stretched by up to `maxStretch` so it fills a portrait screen.
     static func fit(_ points: [LayoutPoint], margin: Double, maxStretch: Double = 1.8) -> [LayoutPoint] {
@@ -113,6 +156,8 @@ public struct TasteMap: Sendable {
         public let id: Int
         public let title: String
         public let position: LayoutPoint
+        /// Indices into `nodes` of the books in this cluster.
+        public let members: [Int]
     }
 
     public let nodes: [Node]
@@ -167,7 +212,7 @@ public struct TasteMap: Sendable {
             guard let tag = best?.key else { continue }
             let cx = members.reduce(0.0) { $0 + positions[$1].x } / Double(members.count)
             let top = members.map { positions[$0].y }.min() ?? 0.5
-            labels.append(ClusterLabel(id: c, title: tag.name, position: LayoutPoint(x: cx, y: max(top - 0.08, 0.03))))
+            labels.append(ClusterLabel(id: c, title: tag.name, position: LayoutPoint(x: cx, y: max(top - 0.08, 0.03)), members: members))
         }
         self.labels = labels
     }

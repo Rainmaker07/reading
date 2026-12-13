@@ -73,17 +73,16 @@ struct TasteMapView: View {
         let lookup = booksByID
         return GeometryReader { geo in
             let size = geo.size
+            let screen = screenPositions(for: current, in: size)
             ZStack {
                 RoundedRectangle(cornerRadius: 26)
                     .fill(RadialGradient(colors: [Theme.night, Theme.nightDeep], center: .center, startRadius: 20, endRadius: 360))
 
                 Canvas { context, _ in
-                    for edge in current.edges {
-                        let a = point(current.nodes[edge.a].position, in: size)
-                        let b = point(current.nodes[edge.b].position, in: size)
+                    for edge in current.edges where edge.a < screen.count && edge.b < screen.count {
                         var path = Path()
-                        path.move(to: a)
-                        path.addLine(to: b)
+                        path.move(to: screen[edge.a])
+                        path.addLine(to: screen[edge.b])
                         let unread = lookup[current.nodes[edge.a].id]?.status == .wantToRead
                             || lookup[current.nodes[edge.b].id]?.status == .wantToRead
                         context.stroke(
@@ -99,19 +98,19 @@ struct TasteMapView: View {
                         .font(.caption2.weight(.semibold))
                         .tracking(1.2)
                         .foregroundStyle(Theme.gold.opacity(0.85))
-                        .position(point(label.position, in: size))
+                        .position(labelPosition(label, screen: screen, in: size))
                         .accessibilityHidden(true)
                 }
 
-                ForEach(current.nodes) { node in
-                    if let book = lookup[node.id] {
+                ForEach(Array(current.nodes.enumerated()), id: \.element.id) { index, node in
+                    if let book = lookup[node.id], index < screen.count {
                         Button {
                             selectedID = node.id
                         } label: {
                             StarNode(book: book, isSelected: selectedID == node.id)
                         }
                         .buttonStyle(.plain)
-                        .position(point(node.position, in: size))
+                        .position(screen[index])
                         .accessibilityLabel("\(book.title), \(book.status.displayName)")
                     }
                 }
@@ -122,14 +121,32 @@ struct TasteMapView: View {
         .accessibilityLabel("Map of your books")
     }
 
-    /// Keeps stars and their labels clear of the sky's edges.
-    private func point(_ p: LayoutPoint, in size: CGSize) -> CGPoint {
-        let insetX: CGFloat = 60
-        let insetY: CGFloat = 34
-        return CGPoint(
-            x: insetX + p.x * max(size.width - 2 * insetX, 1),
-            y: insetY + p.y * max(size.height - 2 * insetY, 1)
+    /// Stars placed on screen, then nudged apart so no star or title sits on another.
+    private func screenPositions(for map: TasteMap, in size: CGSize) -> [CGPoint] {
+        let insetX: CGFloat = 48
+        let top: CGFloat = 52
+        let bottom: CGFloat = 40
+        let usableWidth = max(size.width - 2 * insetX, 1)
+        let usableHeight = max(size.height - top - bottom, 1)
+        let placed = map.nodes.map { node in
+            LayoutPoint(x: Double(insetX + node.position.x * usableWidth), y: Double(top + node.position.y * usableHeight))
+        }
+        let spread = ForceLayout.declutter(
+            placed,
+            minDX: 88, minDY: 44,
+            minX: Double(insetX), maxX: Double(size.width - insetX),
+            minY: Double(top), maxY: Double(size.height - bottom)
         )
+        return spread.map { CGPoint(x: $0.x, y: $0.y) }
+    }
+
+    /// A cluster's title sits above its highest star.
+    private func labelPosition(_ label: TasteMap.ClusterLabel, screen: [CGPoint], in size: CGSize) -> CGPoint {
+        let points = label.members.filter { $0 < screen.count }.map { screen[$0] }
+        guard !points.isEmpty else { return .zero }
+        let x = points.map(\.x).reduce(0, +) / CGFloat(points.count)
+        let y = (points.map(\.y).min() ?? 0) - 38
+        return CGPoint(x: min(max(x, 60), size.width - 60), y: max(y, 18))
     }
 
     private var legend: some View {
