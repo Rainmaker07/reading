@@ -1,0 +1,86 @@
+name: iOS build and test
+
+# Runs only when asked: start it from the Actions tab, or push a commit whose message contains [run ci].
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core logic tests
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run ci]')
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests
+        shell: bash
+        run: |
+          set -o pipefail
+          swift test --package-path Packages/ConstellateCore 2>&1 | tee core-tests.log
+      - name: Report failures
+        if: failure()
+        shell: bash
+        run: |
+          msg=$(grep -E "error:|failed" core-tests.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Core tests failed::${msg}"
+
+  app:
+    name: Build and UI-test the app
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run ci]')
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the Xcode project
+        run: xcodegen generate
+      - name: Pick an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 .github/scripts/pick_simulator.py)
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Constellate.xcodeproj \
+            -scheme Constellate \
+            -destination "id=$SIM_UDID" \
+            -resultBundlePath TestResults.xcresult \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log
+      - name: Report failures
+        if: failure()
+        run: |
+          msg=$(grep -E "error:|failed|Failing tests|\*\* .* FAILED" xcodebuild.log | grep -v "^note:" | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=App build or tests failed::${msg}"
+      - name: Export screenshots
+        if: always()
+        run: |
+          if [ -d TestResults.xcresult ]; then
+            xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          fi
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: xcodebuild.log
+          if-no-files-found: ignore
