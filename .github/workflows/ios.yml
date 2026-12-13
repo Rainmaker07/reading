@@ -64,11 +64,31 @@ jobs:
         run: |
           msg=$(grep -E "error:|failed|Failing tests|\*\* .* FAILED" xcodebuild.log | grep -v "^note:" | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=App build or tests failed::${msg}"
+      - name: Print test results
+        if: always()
+        run: |
+          if [ -d TestResults.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path TestResults.xcresult || true
+            xcrun xcresulttool get test-results tests --path TestResults.xcresult | head -c 30000 || true
+          fi
       - name: Export screenshots
         if: always()
         run: |
           if [ -d TestResults.xcresult ]; then
             xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          fi
+          # Small JPEG copies written into the log, so the screenshots can be read without downloading artifacts.
+          if [ -d screenshots ]; then
+            cat screenshots/manifest.json || true
+            mkdir -p small
+            for f in screenshots/*.png; do
+              [ -e "$f" ] || continue
+              name=$(basename "$f" .png)
+              sips -s format jpeg -s formatOptions 55 -Z 760 "$f" --out "small/$name.jpg" >/dev/null
+              echo "SHOT-BEGIN $name"
+              base64 -i "small/$name.jpg" | fold -w 4000
+              echo "SHOT-END $name"
+            done
           fi
       - name: Upload screenshots
         if: always()

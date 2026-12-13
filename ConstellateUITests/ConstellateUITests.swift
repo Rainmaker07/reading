@@ -13,18 +13,19 @@ final class ConstellateUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 15), "Library screen did not appear")
-        XCTAssertTrue(app.staticTexts["CURRENTLY READING"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element(containing: "CURRENTLY READING", in: app).waitForExistence(timeout: 5),
+                      "Currently reading card is missing")
         snapshot(app, "01-Library")
 
         let book = app.buttons["book-The Night Circus"].firstMatch
         if book.waitForExistence(timeout: 5) {
             book.tap()
         } else {
-            app.staticTexts["The Night Circus"].firstMatch.tap()
+            element(containing: "The Night Circus", in: app).tap()
         }
         XCTAssertTrue(app.staticTexts["Connected books"].waitForExistence(timeout: 5), "Book page did not open")
-        XCTAssertTrue(app.staticTexts["Piranesi"].exists || app.staticTexts["The Starless Sea"].exists,
-                      "Expected a connected book")
+        XCTAssertTrue(element(containing: "The Starless Sea", in: app).waitForExistence(timeout: 5),
+                      "Expected The Starless Sea among connected books")
         snapshot(app, "02-Book")
 
         app.swipeUp()
@@ -32,7 +33,7 @@ final class ConstellateUITests: XCTestCase {
 
         openTab("Discover", in: app)
         XCTAssertTrue(app.navigationBars["Discover"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["All Systems Red"].waitForExistence(timeout: 5),
+        XCTAssertTrue(element(containing: "All Systems Red", in: app).waitForExistence(timeout: 5),
                       "Discover should suggest All Systems Red for a Project Hail Mary fan")
         snapshot(app, "04-Discover")
 
@@ -57,6 +58,14 @@ final class ConstellateUITests: XCTestCase {
         } else {
             app.buttons[name].firstMatch.tap()
         }
+    }
+
+    /// Text inside a tappable card is merged into the card's label, so match on contained text.
+    @MainActor
+    private func element(containing text: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", text))
+            .firstMatch
     }
 
     @MainActor
