@@ -52,7 +52,13 @@ final class ConstellateUITests: XCTestCase {
 
     @MainActor
     private func openTab(_ name: String, in app: XCUIApplication) {
-        let tabButton = app.tabBars.buttons[name].firstMatch
+        var tabButton = app.tabBars.buttons[name].firstMatch
+        if !tabButton.waitForExistence(timeout: 2) || !tabButton.isHittable {
+            // The Liquid Glass tab bar shrinks while scrolling down; scrolling back up restores it.
+            app.swipeDown()
+            app.swipeDown()
+            tabButton = app.tabBars.buttons[name].firstMatch
+        }
         if tabButton.waitForExistence(timeout: 3) {
             tabButton.tap()
         } else {

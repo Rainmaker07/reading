@@ -80,6 +80,7 @@ jobs:
           # Small JPEG copies written into the log, so the screenshots can be read without downloading artifacts.
           if [ -d screenshots ]; then
             cat screenshots/manifest.json || true
+            echo
             mkdir -p small
             for f in screenshots/*.png; do
               [ -e "$f" ] || continue
