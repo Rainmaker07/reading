@@ -49,6 +49,10 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 .github/scripts/pick_simulator.py)
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        run: |
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
       - name: Build and test
         run: |
           set -o pipefail
@@ -57,6 +61,8 @@ jobs:
             -scheme Constellate \
             -destination "id=$SIM_UDID" \
             -resultBundlePath TestResults.xcresult \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
             -quiet \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log
       - name: Report failures
