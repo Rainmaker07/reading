@@ -50,11 +50,11 @@ final class CSVTests: XCTestCase {
 
 final class ImportTests: XCTestCase {
     func testStoryGraphExport() throws {
-        let csv = """
+        let csv = #"""
         Title,Authors,Contributors,ISBN/UID,Format,Read Status,Date Added,Last Date Read,Dates Read,Read Count,Moods,Pace,Character- or Plot-Driven?,Strong Character Development?,Loveable Characters?,Diverse Characters?,Flawed Characters?,Star Rating,Review,Content Warnings,Content Warning Description,Tags,Owned?
         Piranesi,Susanna Clarke,,9781635575996,hardcover,read,2026/01/02,2026/01/20,,1,"mysterious, reflective, dreamy",slow,Character,Yes,Yes,No,Yes,4.5,Loved it,Graphic: Violence; Moderate: Death,,"found family, pirates",No
         The Hobbit,J.R.R. Tolkien,,9780547928227,audio,to-read,2026/02/01,,,0,,,,,,,,,,,,,No
-        """
+        """#
         let result = try LibraryImporter.importCSV(csv)
         XCTAssertEqual(result.source, .storyGraph)
         XCTAssertEqual(result.books.count, 2)
@@ -82,11 +82,11 @@ final class ImportTests: XCTestCase {
     }
 
     func testGoodreadsExport() throws {
-        let csv = """
+        let csv = #"""
         Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies
         1,Circe,Madeline Miller,"Miller, Madeline",,"=""0316556343""","=""9780316556347""",4,4.27,Little Brown,Hardcover,393,2018,2018,2025/11/03,2025/10/01,"retelling, sci-fi, read",,read,,,,1,0
         2,Dune,Frank Herbert,"Herbert, Frank",,,,0,4.27,Ace,Paperback,612,1990,1965,,2025/10/02,to-read,,to-read,,,,0,0
-        """
+        """#
         let result = try LibraryImporter.importCSV(csv)
         XCTAssertEqual(result.source, .goodreads)
         XCTAssertEqual(result.books.count, 2)
