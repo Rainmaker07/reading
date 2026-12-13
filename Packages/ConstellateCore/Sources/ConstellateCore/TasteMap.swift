@@ -64,8 +64,8 @@ public enum ForceLayout {
                 dy[edge.b] += oy / distance * force
             }
             for i in 0..<nodeCount {
-                dx[i] += (0.5 - positions[i].x) * 0.05
-                dy[i] += (0.5 - positions[i].y) * 0.05
+                dx[i] += (0.5 - positions[i].x) * 0.15
+                dy[i] += (0.5 - positions[i].y) * 0.15
                 let length = max((dx[i] * dx[i] + dy[i] * dy[i]).squareRoot(), 0.0001)
                 let step = min(length, temperature)
                 positions[i].x = min(max(positions[i].x + dx[i] / length * step, 0), 1)
@@ -76,18 +76,19 @@ public enum ForceLayout {
         return fit(positions, margin: 0.1)
     }
 
-    /// Scales the points to fill the square, keeping a margin.
+    /// Scales the points evenly to fill the square, keeping a margin and the layout's proportions.
     static func fit(_ points: [LayoutPoint], margin: Double) -> [LayoutPoint] {
         guard let minX = points.map(\.x).min(), let maxX = points.map(\.x).max(),
               let minY = points.map(\.y).min(), let maxY = points.map(\.y).max() else { return points }
-        let width = max(maxX - minX, 0.0001)
-        let height = max(maxY - minY, 0.0001)
-        let span = 1 - 2 * margin
+        let width = maxX - minX
+        let height = maxY - minY
+        let extent = max(width, height)
+        guard extent > 0.0001 else { return points.map { _ in LayoutPoint(x: 0.5, y: 0.5) } }
+        let scale = (1 - 2 * margin) / extent
+        let offsetX = 0.5 - (minX + width / 2) * scale
+        let offsetY = 0.5 - (minY + height / 2) * scale
         return points.map { point in
-            LayoutPoint(
-                x: width < 0.001 ? 0.5 : margin + (point.x - minX) / width * span,
-                y: height < 0.001 ? 0.5 : margin + (point.y - minY) / height * span
-            )
+            LayoutPoint(x: point.x * scale + offsetX, y: point.y * scale + offsetY)
         }
     }
 }

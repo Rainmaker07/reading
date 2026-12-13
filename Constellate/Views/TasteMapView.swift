@@ -122,8 +122,14 @@ struct TasteMapView: View {
         .accessibilityLabel("Map of your books")
     }
 
+    /// Keeps stars and their labels clear of the sky's edges.
     private func point(_ p: LayoutPoint, in size: CGSize) -> CGPoint {
-        CGPoint(x: p.x * size.width, y: p.y * size.height)
+        let insetX: CGFloat = 60
+        let insetY: CGFloat = 34
+        return CGPoint(
+            x: insetX + p.x * max(size.width - 2 * insetX, 1),
+            y: insetY + p.y * max(size.height - 2 * insetY, 1)
+        )
     }
 
     private var legend: some View {
