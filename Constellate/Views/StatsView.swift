@@ -13,18 +13,27 @@ struct StatsView: View {
         }
     }
 
-    private var topMoods: [(tag: TagRef, count: Int)] {
+    private struct MoodCount {
+        let tag: TagRef
+        let count: Int
+    }
+
+    private var topMoods: [MoodCount] {
         var counts: [TagRef: Int] = [:]
         for book in books where book.status == .read {
             for tag in book.tagRefs where tag.facet == .mood {
                 counts[tag, default: 0] += 1
             }
         }
-        return counts
-            .map { (tag: $0.key, count: $0.value) }
-            .sorted { $0.count == $1.count ? $0.tag < $1.tag : $0.count > $1.count }
-            .prefix(5)
-            .map { $0 }
+        var items: [MoodCount] = []
+        for (tag, count) in counts {
+            items.append(MoodCount(tag: tag, count: count))
+        }
+        items.sort { lhs, rhs in
+            if lhs.count != rhs.count { return lhs.count > rhs.count }
+            return lhs.tag < rhs.tag
+        }
+        return Array(items.prefix(5))
     }
 
     private var ratingCounts: [Int] {
