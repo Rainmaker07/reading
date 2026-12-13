@@ -123,7 +123,7 @@ struct TasteMapView: View {
 
     /// Stars placed on screen, then nudged apart so no star or title sits on another.
     private func screenPositions(for map: TasteMap, in size: CGSize) -> [CGPoint] {
-        let insetX: CGFloat = 48
+        let insetX: CGFloat = 58
         let top: CGFloat = 52
         let bottom: CGFloat = 40
         let usableWidth = max(size.width - 2 * insetX, 1)
@@ -133,7 +133,7 @@ struct TasteMapView: View {
         }
         let spread = ForceLayout.declutter(
             placed,
-            minDX: 88, minDY: 44,
+            minDX: 104, minDY: 46,
             minX: Double(insetX), maxX: Double(size.width - insetX),
             minY: Double(top), maxY: Double(size.height - bottom)
         )
