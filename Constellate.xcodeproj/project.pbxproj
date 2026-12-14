@@ -1,0 +1,558 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D96D64F4FB4A15E97FE0EF9 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E859EA36BF70E6374BF594DC /* DiscoverView.swift */; };
+		219C413F064CE9DAEF24ABF1 /* TasteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98BC9E12BCD25FAF2130D7C5 /* TasteMapView.swift */; };
+		23AEEC5F10B8AB9C69FF8CC9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92EA4D0D81539E12491BA004 /* Theme.swift */; };
+		2C90332FDE7DEEEA824C9EA9 /* OpenLibraryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */; };
+		587B50EDCF99BEC62C812BF9 /* ConstellateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29CFC4CE07AB095E1AAFF740 /* ConstellateApp.swift */; };
+		5C9D59B0C04CAA5A3D911C05 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 358D6FC45F00E4103444DF03 /* LibraryStore.swift */; };
+		5E740A129C90744B75EFF639 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 89B7CDA56B3E20A246FA4378 /* Assets.xcassets */; };
+		79252BAD74C7CA9988C14587 /* ConstellateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32F01AC27E87E288DCEEED1 /* ConstellateUITests.swift */; };
+		797ADD3A60A5AAE31E47565A /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F20C020C37E8132DF463076 /* SampleData.swift */; };
+		7AEBA0EEA968673BF789832A /* AppIconPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80D3680C1267F5C86D5811B0 /* AppIconPickerView.swift */; };
+		7BFA30DC093F610CF4CC6CAB /* ConstellateCore in Frameworks */ = {isa = PBXBuildFile; productRef = 840DFEB885EC5989D10010EA /* ConstellateCore */; };
+		A1C23B1880A8EC2CC702ACFF /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0444307ABEF843AA83EE73B3 /* Book.swift */; };
+		ADAD708178987E4F28DF0A0B /* BookDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCA45A59883FA5BFD25FFF0 /* BookDetailView.swift */; };
+		D20A1EA69081FAA6615765C5 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2872184F76459BA34495CE78 /* Components.swift */; };
+		D314D9E360F469985B88A5EC /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 073B0DD5867081A6913D14AD /* LibraryView.swift */; };
+		EAE9FFAA5E6605926B1EAFEE /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C871A6A281FCE027CE946405 /* StatsView.swift */; };
+		F6BA48832045D7266DA0A17B /* SearchBooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5706CB21518A0E068C92B8DF /* SearchBooksView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AFDB2F51A95AEDE82C2BF952 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 05D7F115C19273B488C259B7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 64BF6DB37DC8FD60A4C31707;
+			remoteInfo = Constellate;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02103867DC9D2BDE6BC1F75E /* Constellate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Constellate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0444307ABEF843AA83EE73B3 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
+		073B0DD5867081A6913D14AD /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		2872184F76459BA34495CE78 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		29CFC4CE07AB095E1AAFF740 /* ConstellateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstellateApp.swift; sourceTree = "<group>"; };
+		358D6FC45F00E4103444DF03 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
+		4F20C020C37E8132DF463076 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		5706CB21518A0E068C92B8DF /* SearchBooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchBooksView.swift; sourceTree = "<group>"; };
+		8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLibraryClient.swift; sourceTree = "<group>"; };
+		80D3680C1267F5C86D5811B0 /* AppIconPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconPickerView.swift; sourceTree = "<group>"; };
+		89B7CDA56B3E20A246FA4378 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		92EA4D0D81539E12491BA004 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		98BC9E12BCD25FAF2130D7C5 /* TasteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteMapView.swift; sourceTree = "<group>"; };
+		9AD5FB5AD8CE4751450269C7 /* ConstellateUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ConstellateUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A32F01AC27E87E288DCEEED1 /* ConstellateUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstellateUITests.swift; sourceTree = "<group>"; };
+		A7E34BA1052B33F06BC1CD19 /* ConstellateCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ConstellateCore; path = Packages/ConstellateCore; sourceTree = SOURCE_ROOT; };
+		C871A6A281FCE027CE946405 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		E859EA36BF70E6374BF594DC /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
+		EBCA45A59883FA5BFD25FFF0 /* BookDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookDetailView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		264F1383501FA6016B506EB0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7BFA30DC093F610CF4CC6CAB /* ConstellateCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		11F09F96A9A65F0C999238F5 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				29CFC4CE07AB095E1AAFF740 /* ConstellateApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BA4CF6D292E18CFD4C9C0B4D = {
+			isa = PBXGroup;
+			children = (
+				CAE8AE3C8B36D589FC977000 /* Constellate */,
+				CA509FF738B913228DFC18D9 /* ConstellateUITests */,
+				D954A8487F52F6281C6C894A /* Packages */,
+				DB3B1D368F323C83FC7D6DAD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CA509FF738B913228DFC18D9 /* ConstellateUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A32F01AC27E87E288DCEEED1 /* ConstellateUITests.swift */,
+			);
+			path = ConstellateUITests;
+			sourceTree = "<group>";
+		};
+		CAE8AE3C8B36D589FC977000 /* Constellate */ = {
+			isa = PBXGroup;
+			children = (
+				89B7CDA56B3E20A246FA4378 /* Assets.xcassets */,
+				11F09F96A9A65F0C999238F5 /* App */,
+				EB1007A5D5ED5B860E7A4DD2 /* Model */,
+				CAF042E2DBCC05DC2392F527 /* Services */,
+				D99DE4838D074BF62AE50715 /* Theme */,
+				ECF46D877C8C179B3BF777C1 /* Views */,
+			);
+			path = Constellate;
+			sourceTree = "<group>";
+		};
+		CAF042E2DBCC05DC2392F527 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				358D6FC45F00E4103444DF03 /* LibraryStore.swift */,
+				8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */,
+				4F20C020C37E8132DF463076 /* SampleData.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		D954A8487F52F6281C6C894A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A7E34BA1052B33F06BC1CD19 /* ConstellateCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		D99DE4838D074BF62AE50715 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				92EA4D0D81539E12491BA004 /* Theme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		DB3B1D368F323C83FC7D6DAD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				02103867DC9D2BDE6BC1F75E /* Constellate.app */,
+				9AD5FB5AD8CE4751450269C7 /* ConstellateUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EB1007A5D5ED5B860E7A4DD2 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				0444307ABEF843AA83EE73B3 /* Book.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		ECF46D877C8C179B3BF777C1 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				80D3680C1267F5C86D5811B0 /* AppIconPickerView.swift */,
+				EBCA45A59883FA5BFD25FFF0 /* BookDetailView.swift */,
+				2872184F76459BA34495CE78 /* Components.swift */,
+				E859EA36BF70E6374BF594DC /* DiscoverView.swift */,
+				073B0DD5867081A6913D14AD /* LibraryView.swift */,
+				5706CB21518A0E068C92B8DF /* SearchBooksView.swift */,
+				C871A6A281FCE027CE946405 /* StatsView.swift */,
+				98BC9E12BCD25FAF2130D7C5 /* TasteMapView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		64BF6DB37DC8FD60A4C31707 /* Constellate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7C2667384A930884C5A5EFE1 /* Build configuration list for PBXNativeTarget "Constellate" */;
+			buildPhases = (
+				A21CE30F27088A34D0EAA819 /* Sources */,
+				A16C2D8A3182EB90E0F7A32D /* Resources */,
+				264F1383501FA6016B506EB0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Constellate;
+			packageProductDependencies = (
+				840DFEB885EC5989D10010EA /* ConstellateCore */,
+			);
+			productName = Constellate;
+			productReference = 02103867DC9D2BDE6BC1F75E /* Constellate.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F48594C165A2273DCF4EBDC9 /* ConstellateUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DF5E6BA3FB774EE7F10160A4 /* Build configuration list for PBXNativeTarget "ConstellateUITests" */;
+			buildPhases = (
+				1B37E0DBB7020DA418177207 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				78A73F3B15BE3F5D2DE60DF2 /* PBXTargetDependency */,
+			);
+			name = ConstellateUITests;
+			packageProductDependencies = (
+			);
+			productName = ConstellateUITests;
+			productReference = 9AD5FB5AD8CE4751450269C7 /* ConstellateUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		05D7F115C19273B488C259B7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					64BF6DB37DC8FD60A4C31707 = {
+						ProvisioningStyle = Automatic;
+					};
+					F48594C165A2273DCF4EBDC9 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 64BF6DB37DC8FD60A4C31707;
+					};
+				};
+			};
+			buildConfigurationList = 8930DBD399328761B8446EBB /* Build configuration list for PBXProject "Constellate" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BA4CF6D292E18CFD4C9C0B4D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				687876F645CD717EF1B22B53 /* XCLocalSwiftPackageReference "Packages/ConstellateCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DB3B1D368F323C83FC7D6DAD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				64BF6DB37DC8FD60A4C31707 /* Constellate */,
+				F48594C165A2273DCF4EBDC9 /* ConstellateUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A16C2D8A3182EB90E0F7A32D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E740A129C90744B75EFF639 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1B37E0DBB7020DA418177207 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79252BAD74C7CA9988C14587 /* ConstellateUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A21CE30F27088A34D0EAA819 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7AEBA0EEA968673BF789832A /* AppIconPickerView.swift in Sources */,
+				A1C23B1880A8EC2CC702ACFF /* Book.swift in Sources */,
+				ADAD708178987E4F28DF0A0B /* BookDetailView.swift in Sources */,
+				D20A1EA69081FAA6615765C5 /* Components.swift in Sources */,
+				587B50EDCF99BEC62C812BF9 /* ConstellateApp.swift in Sources */,
+				0D96D64F4FB4A15E97FE0EF9 /* DiscoverView.swift in Sources */,
+				5C9D59B0C04CAA5A3D911C05 /* LibraryStore.swift in Sources */,
+				D314D9E360F469985B88A5EC /* LibraryView.swift in Sources */,
+				2C90332FDE7DEEEA824C9EA9 /* OpenLibraryClient.swift in Sources */,
+				797ADD3A60A5AAE31E47565A /* SampleData.swift in Sources */,
+				F6BA48832045D7266DA0A17B /* SearchBooksView.swift in Sources */,
+				EAE9FFAA5E6605926B1EAFEE /* StatsView.swift in Sources */,
+				219C413F064CE9DAEF24ABF1 /* TasteMapView.swift in Sources */,
+				23AEEC5F10B8AB9C69FF8CC9 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		78A73F3B15BE3F5D2DE60DF2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 64BF6DB37DC8FD60A4C31707 /* Constellate */;
+			targetProxy = AFDB2F51A95AEDE82C2BF952 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2B59493FBBAAB71DE3044C99 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.constellate.ConstellateUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Constellate;
+			};
+			name = Release;
+		};
+		3FCFA0A2C321CA88D562C86E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "IconLamplight IconNight IconBookmark IconSpines IconGlow";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Constellate;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Constellate uses the camera to scan the barcode on a book.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.constellate.Constellate;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		476D9CF009052DC07C7F795F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		631CA83765383165A6BDD7A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "IconLamplight IconNight IconBookmark IconSpines IconGlow";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Constellate;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Constellate uses the camera to scan the barcode on a book.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.constellate.Constellate;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CA4F5D28C54328A005DCB619 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.constellate.ConstellateUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Constellate;
+			};
+			name = Debug;
+		};
+		E4D9E0BA9545CB03165BA424 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7C2667384A930884C5A5EFE1 /* Build configuration list for PBXNativeTarget "Constellate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3FCFA0A2C321CA88D562C86E /* Debug */,
+				631CA83765383165A6BDD7A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8930DBD399328761B8446EBB /* Build configuration list for PBXProject "Constellate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E4D9E0BA9545CB03165BA424 /* Debug */,
+				476D9CF009052DC07C7F795F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DF5E6BA3FB774EE7F10160A4 /* Build configuration list for PBXNativeTarget "ConstellateUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA4F5D28C54328A005DCB619 /* Debug */,
+				2B59493FBBAAB71DE3044C99 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		687876F645CD717EF1B22B53 /* XCLocalSwiftPackageReference "Packages/ConstellateCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ConstellateCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		840DFEB885EC5989D10010EA /* ConstellateCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ConstellateCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 05D7F115C19273B488C259B7 /* Project object */;
+}
