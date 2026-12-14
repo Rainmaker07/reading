@@ -9,6 +9,7 @@ struct LibraryView: View {
     @State private var shelf: ReadingStatus = .read
     @State private var showingImporter = false
     @State private var showingManualAdd = false
+    @State private var showingIcons = false
     @State private var importMessage: String?
 
     private var shelfBooks: [Book] {
@@ -67,6 +68,15 @@ struct LibraryView: View {
                 BookDetailView(book: book)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingIcons = true
+                    } label: {
+                        Image(systemName: "paintpalette")
+                    }
+                    .accessibilityLabel("Choose app icon")
+                    .accessibilityIdentifier("app-icon-button")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Add a book by hand", systemImage: "square.and.pencil") { showingManualAdd = true }
@@ -79,6 +89,9 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $showingManualAdd) {
                 AddBookManuallyView()
+            }
+            .sheet(isPresented: $showingIcons) {
+                AppIconPickerView()
             }
             .fileImporter(
                 isPresented: $showingImporter,

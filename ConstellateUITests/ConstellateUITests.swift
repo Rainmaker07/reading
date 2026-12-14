@@ -48,6 +48,18 @@ final class ConstellateUITests: XCTestCase {
         openTab("Search", in: app)
         XCTAssertTrue(app.navigationBars["Find books"].waitForExistence(timeout: 5))
         snapshot(app, "07-Search")
+
+        openTab("Library", in: app)
+        let iconButton = app.buttons["app-icon-button"]
+        if !iconButton.waitForExistence(timeout: 3) {
+            // The Library tab still shows the book page; tapping the tab again returns to the top.
+            openTab("Library", in: app)
+        }
+        XCTAssertTrue(iconButton.waitForExistence(timeout: 5), "App icon button is missing")
+        iconButton.tap()
+        XCTAssertTrue(app.navigationBars["App icon"].waitForExistence(timeout: 5), "App icon picker did not open")
+        XCTAssertTrue(element(containing: "Lamplight", in: app).waitForExistence(timeout: 5), "Expected the Lamplight icon")
+        snapshot(app, "08-AppIcons")
     }
 
     @MainActor

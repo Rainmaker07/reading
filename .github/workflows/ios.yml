@@ -35,6 +35,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run ci]')
     runs-on: xcode-27
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
@@ -45,6 +47,28 @@ jobs:
         run: brew install xcodegen
       - name: Generate the Xcode project
         run: xcodegen generate
+      - name: Make sure the Xcode project exists
+        run: |
+          test -f Constellate.xcodeproj/project.pbxproj || { echo "::error::Constellate.xcodeproj was not generated"; exit 1; }
+          ls Constellate.xcodeproj Constellate.xcodeproj/xcshareddata/xcschemes || true
+      - name: Save the Xcode project to the branch
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Constellate.xcodeproj
+          if git diff --cached --quiet; then
+            echo "Xcode project already up to date in the repo"
+          else
+            git commit -m "Update generated Xcode project"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Upload the Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: Constellate-xcodeproj
+          path: Constellate.xcodeproj
+          if-no-files-found: error
       - name: Pick an iPhone simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 .github/scripts/pick_simulator.py)
