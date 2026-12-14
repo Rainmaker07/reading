@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01F286962B0572117678DBF2 /* TagSuggestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11039B88C6DA9CE7483BB5FD /* TagSuggestionService.swift */; };
 		0D96D64F4FB4A15E97FE0EF9 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E859EA36BF70E6374BF594DC /* DiscoverView.swift */; };
 		219C413F064CE9DAEF24ABF1 /* TasteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98BC9E12BCD25FAF2130D7C5 /* TasteMapView.swift */; };
 		23AEEC5F10B8AB9C69FF8CC9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92EA4D0D81539E12491BA004 /* Theme.swift */; };
@@ -18,6 +19,7 @@
 		797ADD3A60A5AAE31E47565A /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F20C020C37E8132DF463076 /* SampleData.swift */; };
 		7AEBA0EEA968673BF789832A /* AppIconPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80D3680C1267F5C86D5811B0 /* AppIconPickerView.swift */; };
 		7BFA30DC093F610CF4CC6CAB /* ConstellateCore in Frameworks */ = {isa = PBXBuildFile; productRef = 840DFEB885EC5989D10010EA /* ConstellateCore */; };
+		969DC54C007B1CB068677E92 /* OnDeviceTagModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9008CCBACFAE8E28BBEFE4D4 /* OnDeviceTagModel.swift */; };
 		A1C23B1880A8EC2CC702ACFF /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0444307ABEF843AA83EE73B3 /* Book.swift */; };
 		ADAD708178987E4F28DF0A0B /* BookDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCA45A59883FA5BFD25FFF0 /* BookDetailView.swift */; };
 		D20A1EA69081FAA6615765C5 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2872184F76459BA34495CE78 /* Components.swift */; };
@@ -40,6 +42,7 @@
 		02103867DC9D2BDE6BC1F75E /* Constellate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Constellate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0444307ABEF843AA83EE73B3 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
 		073B0DD5867081A6913D14AD /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		11039B88C6DA9CE7483BB5FD /* TagSuggestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagSuggestionService.swift; sourceTree = "<group>"; };
 		2872184F76459BA34495CE78 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		29CFC4CE07AB095E1AAFF740 /* ConstellateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstellateApp.swift; sourceTree = "<group>"; };
 		358D6FC45F00E4103444DF03 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
@@ -48,6 +51,7 @@
 		8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLibraryClient.swift; sourceTree = "<group>"; };
 		80D3680C1267F5C86D5811B0 /* AppIconPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconPickerView.swift; sourceTree = "<group>"; };
 		89B7CDA56B3E20A246FA4378 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9008CCBACFAE8E28BBEFE4D4 /* OnDeviceTagModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceTagModel.swift; sourceTree = "<group>"; };
 		92EA4D0D81539E12491BA004 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		98BC9E12BCD25FAF2130D7C5 /* TasteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteMapView.swift; sourceTree = "<group>"; };
 		9AD5FB5AD8CE4751450269C7 /* ConstellateUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ConstellateUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -113,8 +117,10 @@
 			isa = PBXGroup;
 			children = (
 				358D6FC45F00E4103444DF03 /* LibraryStore.swift */,
+				9008CCBACFAE8E28BBEFE4D4 /* OnDeviceTagModel.swift */,
 				8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */,
 				4F20C020C37E8132DF463076 /* SampleData.swift */,
+				11039B88C6DA9CE7483BB5FD /* TagSuggestionService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -281,10 +287,12 @@
 				0D96D64F4FB4A15E97FE0EF9 /* DiscoverView.swift in Sources */,
 				5C9D59B0C04CAA5A3D911C05 /* LibraryStore.swift in Sources */,
 				D314D9E360F469985B88A5EC /* LibraryView.swift in Sources */,
+				969DC54C007B1CB068677E92 /* OnDeviceTagModel.swift in Sources */,
 				2C90332FDE7DEEEA824C9EA9 /* OpenLibraryClient.swift in Sources */,
 				797ADD3A60A5AAE31E47565A /* SampleData.swift in Sources */,
 				F6BA48832045D7266DA0A17B /* SearchBooksView.swift in Sources */,
 				EAE9FFAA5E6605926B1EAFEE /* StatsView.swift in Sources */,
+				01F286962B0572117678DBF2 /* TagSuggestionService.swift in Sources */,
 				219C413F064CE9DAEF24ABF1 /* TasteMapView.swift in Sources */,
 				23AEEC5F10B8AB9C69FF8CC9 /* Theme.swift in Sources */,
 			);
