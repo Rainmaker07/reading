@@ -35,7 +35,7 @@ struct BookDetailView: View {
                 connectionSection
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 32)
+            .padding(.bottom, 120)
         }
         .background { WarmBackground() }
         .navigationBarTitleDisplayMode(.inline)
@@ -169,6 +169,8 @@ struct BookDetailView: View {
                     } else {
                         Label("Suggest", systemImage: "wand.and.stars")
                             .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
                 .buttonStyle(.glass)

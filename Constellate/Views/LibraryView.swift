@@ -67,6 +67,9 @@ struct LibraryView: View {
             .navigationDestination(for: Book.self) { book in
                 BookDetailView(book: book)
             }
+            .task(id: books.count) {
+                await CoverService.resolveMissing(in: books, context: context)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {

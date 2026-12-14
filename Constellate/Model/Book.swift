@@ -25,6 +25,8 @@ final class Book {
     var dismissedTagKeys: [String] = []
     /// The description, fetched once from Open Library and kept for tag suggestions.
     var summary: String?
+    /// True once the app has looked for a better cover, so it only does so once.
+    var coverChecked: Bool = false
     @Relationship(deleteRule: .nullify, inverse: \BookTag.books)
     var tags: [BookTag] = []
 

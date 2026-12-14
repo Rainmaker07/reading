@@ -399,3 +399,32 @@ final class TagSuggestionTests: XCTestCase {
         XCTAssertNil(OpenLibrary.workURL(key: "/authors/OL1A"))
     }
 }
+
+final class CoverSourcesTests: XCTestCase {
+    func testGoogleQueryPrefersISBN() {
+        let url = CoverSources.googleBooksURL(isbn: "978-0-7475-3269-9", title: "x", author: nil)
+        XCTAssertTrue(url?.absoluteString.contains("isbn:9780747532699") == true)
+        let byTitle = CoverSources.googleBooksURL(isbn: nil, title: "Piranesi", author: "Clarke")
+        XCTAssertTrue(byTitle?.absoluteString.contains("intitle:Piranesi") == true)
+    }
+
+    func testGoogleParseUpgradesLink() {
+        let json = #"{"items":[{"volumeInfo":{}},{"volumeInfo":{"imageLinks":{"thumbnail":"http://books.google.com/books/content?id=abc&printsec=frontcover&img=1&zoom=1&edge=curl"}}}]}"#
+        let url = CoverSources.parseGoogleBooks(Data(json.utf8))
+        XCTAssertEqual(url?.absoluteString, "https://books.google.com/books/content?id=abc&printsec=frontcover&img=1&zoom=2")
+        XCTAssertNil(CoverSources.parseGoogleBooks(Data("{}".utf8)))
+    }
+
+    func testOpenLibraryURLs() {
+        XCTAssertEqual(CoverSources.openLibraryURL(coverID: 7)?.absoluteString, "https://covers.openlibrary.org/b/id/7-L.jpg?default=false")
+        XCTAssertNil(CoverSources.openLibraryURL(isbn: "12"))
+        XCTAssertNotNil(CoverSources.openLibraryURL(isbn: "9780747532699"))
+    }
+
+    func testITunesNeedsMatchingTitle() {
+        let json = #"{"results":[{"trackName":"Other Book","artworkUrl100":"https://a/100x100bb.jpg"},{"trackName":"Piranesi: A Novel","artworkUrl100":"https://a/img/100x100bb.jpg"}]}"#
+        XCTAssertEqual(CoverSources.parseITunes(Data(json.utf8), title: "Piranesi")?.absoluteString, "https://a/img/800x800bb.jpg")
+        XCTAssertNil(CoverSources.parseITunes(Data(json.utf8), title: "Dune"))
+    }
+}
+

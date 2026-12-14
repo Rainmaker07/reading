@@ -16,6 +16,8 @@ struct ConstellateApp: App {
         if isUITesting {
             SampleData.insert(into: container.mainContext)
         }
+        // Covers are big pictures: keep plenty on disk so they load fast and work offline.
+        URLCache.shared = URLCache(memoryCapacity: 40_000_000, diskCapacity: 300_000_000)
         Theme.configureAppearance()
     }
 
