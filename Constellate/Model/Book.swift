@@ -27,6 +27,8 @@ final class Book {
     var summary: String?
     /// True once the app has looked for a better cover, so it only does so once.
     var coverChecked: Bool = false
+    /// A cover the user picked themselves. It always wins over a downloaded one.
+    @Attribute(.externalStorage) var customCoverData: Data?
     @Relationship(deleteRule: .nullify, inverse: \BookTag.books)
     var tags: [BookTag] = []
 

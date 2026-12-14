@@ -6,11 +6,13 @@ struct BookCoverView: View {
     let title: String
     let hue: Double
     var url: URL? = nil
+    var customData: Data? = nil
 
     init(book: Book) {
         self.title = book.title
         self.hue = book.coverHue
         self.url = book.coverURL
+        self.customData = book.customCoverData
     }
 
     init(title: String, hue: Double, url: URL?) {
@@ -42,7 +44,9 @@ struct BookCoverView: View {
                             .foregroundStyle(Theme.starlight)
                             .padding(geo.size.width * 0.1)
                     }
-                    if let url {
+                    if let customData, let image = UIImage(data: customData) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else if let url {
                         AsyncImage(url: url) { phase in
                             if let image = phase.image {
                                 image.resizable().scaledToFill()

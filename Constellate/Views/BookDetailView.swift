@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import ConstellateCore
 
 struct BookDetailView: View {
@@ -10,6 +11,8 @@ struct BookDetailView: View {
     @State private var addingFacet: Facet?
     @State private var suggesting = false
     @State private var suggestionStatus: String?
+    @State private var pickingCover = false
+    @State private var pickedPhoto: PhotosPickerItem?
 
     private var connections: [LinkedBook] {
         let byID = Dictionary(allBooks.map { ($0.fingerprintID, $0) }, uniquingKeysWith: { first, _ in first })
@@ -42,6 +45,15 @@ struct BookDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button("Choose cover from photos", systemImage: "photo") {
+                        pickingCover = true
+                    }
+                    if book.customCoverData != nil {
+                        Button("Use the automatic cover", systemImage: "arrow.uturn.backward") {
+                            book.customCoverData = nil
+                            try? context.save()
+                        }
+                    }
                     Button("Remove from library", systemImage: "trash", role: .destructive) {
                         context.delete(book)
                         try? context.save()
@@ -51,6 +63,18 @@ struct BookDetailView: View {
                     Image(systemName: "ellipsis")
                 }
                 .accessibilityLabel("More options")
+            }
+        }
+        .photosPicker(isPresented: $pickingCover, selection: $pickedPhoto, matching: .images)
+        .onChange(of: pickedPhoto) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let cover = CoverService.prepareCustomCover(data) {
+                    book.customCoverData = cover
+                    try? context.save()
+                }
+                pickedPhoto = nil
             }
         }
         .sheet(item: $addingFacet) { facet in
@@ -63,6 +87,8 @@ struct BookDetailView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 16) {
             BookCoverView(book: book).frame(width: 96)
+                .onTapGesture { pickingCover = true }
+                .accessibilityIdentifier("book-cover")
             VStack(alignment: .leading, spacing: 6) {
                 Text(book.title)
                     .font(Theme.serif(.title2))

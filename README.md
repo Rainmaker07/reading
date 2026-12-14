@@ -46,3 +46,7 @@ GitHub's Xcode 27 runners. It only runs when started from the Actions tab or whe
 commit message contains the run marker. Every run generates `Constellate.xcodeproj`, commits it back to
 the branch if it changed, and uploads it as the `Constellate-xcodeproj` artifact. Screenshots from the UI test
 are printed in the log and uploaded as an artifact.
+
+## Covers
+
+New books look for a cover on Google Books, then Open Library, then Apple Books artwork. To use your own, open a book and tap its cover (or use the **…** menu → *Choose cover from photos*). *Use the automatic cover* in the same menu undoes it.

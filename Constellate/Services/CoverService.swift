@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import SwiftData
 import ConstellateCore
 
@@ -15,10 +16,23 @@ enum CoverService {
     /// Looks up covers for every book that has not been checked yet, one after another.
     static func resolveMissing(in books: [Book], context: ModelContext) async {
         guard !TagSuggestionService.isOffline else { return }
-        for book in books where !book.coverChecked {
+        for book in books where !book.coverChecked && book.customCoverData == nil {
             await resolve(book)
             try? context.save()
         }
+    }
+
+    /// Shrinks a picked photo to a cover-sized JPEG so the library stays light.
+    static func prepareCustomCover(_ data: Data, maxHeight: CGFloat = 900) -> Data? {
+        guard let image = UIImage(data: data), image.size.height > 0 else { return nil }
+        let scale = min(1, maxHeight / image.size.height)
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        return resized.jpegData(compressionQuality: 0.85)
     }
 
     static func resolve(_ book: Book) async {
