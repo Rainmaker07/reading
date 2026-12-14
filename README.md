@@ -23,6 +23,17 @@ Pull the branch, open `Constellate.xcodeproj`, then:
 
 To rebuild the project after editing `project.yml`: `brew install xcodegen`, then `xcodegen generate`.
 
+## Tag suggestions
+
+On a book page, **Suggest** reads the book and proposes tags, each with the reason. You accept or reject each one.
+It works in three steps, all on the phone apart from the Open Library lookup:
+
+1. Fetch the description and subject headings from Open Library, once, and keep them on the book.
+2. Look for telltale phrases ("heist", "dreamlike", "found family") in the description, and read the subject headings.
+3. On an iPhone with Apple Intelligence, also ask Apple's on-device model to choose from the allowed tags.
+
+Suggestions that agree across steps rank higher, tags the book already has are skipped, and rejected ones aren't offered again.
+
 ## App icons
 
 Six icons ship with the app: the original plus five alternates (Lamplight, Night, Bookmark, Shelf, Glow).

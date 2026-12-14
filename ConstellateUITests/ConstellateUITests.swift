@@ -60,6 +60,21 @@ final class ConstellateUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["App icon"].waitForExistence(timeout: 5), "App icon picker did not open")
         XCTAssertTrue(element(containing: "Lamplight", in: app).waitForExistence(timeout: 5), "Expected the Lamplight icon")
         snapshot(app, "08-AppIcons")
+        app.buttons["Done"].firstMatch.tap()
+
+        let reading = app.buttons["current-Piranesi"].firstMatch
+        if reading.waitForExistence(timeout: 5) {
+            reading.tap()
+        } else {
+            element(containing: "Piranesi", in: app).tap()
+        }
+        let suggest = app.buttons["suggest-tags-button"]
+        XCTAssertTrue(suggest.waitForExistence(timeout: 5), "Suggest button is missing")
+        suggest.tap()
+        // The sample description mentions "memory", which Piranesi isn't tagged with yet.
+        XCTAssertTrue(element(containing: "Mentions “memory”", in: app).waitForExistence(timeout: 10),
+                      "Expected a suggestion with its reason")
+        snapshot(app, "09-Suggestions")
     }
 
     @MainActor

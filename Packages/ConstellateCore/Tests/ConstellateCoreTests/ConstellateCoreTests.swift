@@ -276,3 +276,126 @@ final class OpenLibraryTests: XCTestCase {
         XCTAssertTrue(subjects.contains("subject:%22found%20family%22"))
     }
 }
+
+final class TagSuggestionTests: XCTestCase {
+    func testEveryCuePointsAtARealVocabularyTag() {
+        for cue in KeywordTagger.cues {
+            XCTAssertEqual(
+                TagVocabulary.standard.normalize(cue.tag.name, preferring: cue.tag.facet), cue.tag,
+                "\(cue.tag.key) is not in the vocabulary"
+            )
+            XCTAssertFalse(cue.phrases.isEmpty)
+            XCTAssertTrue((0...1).contains(cue.weight))
+        }
+    }
+
+    func testKeywordTaggerFindsTagsAndExplainsWhy() {
+        let text = "A quiet, dreamlike story about a found family of misfits who plan a heist in a Victorian circus."
+        let found = KeywordTagger.suggestions(in: text)
+        let tags = Set(found.map(\.tag))
+        XCTAssertTrue(tags.contains(TagRef(.trope, "Found family")))
+        XCTAssertTrue(tags.contains(TagRef(.trope, "Heist")))
+        XCTAssertTrue(tags.contains(TagRef(.mood, "Dreamy")))
+        XCTAssertTrue(tags.contains(TagRef(.setting, "Victorian era")))
+        XCTAssertTrue(tags.contains(TagRef(.setting, "Circus")))
+        let family = found.first { $0.tag == TagRef(.trope, "Found family") }
+        XCTAssertEqual(family?.reason, "Mentions “found family”")
+        XCTAssertEqual(family?.sources, [.description])
+    }
+
+    func testOnlyWholeWordsMatch() {
+        XCTAssertFalse(KeywordTagger.suggestions(in: "An oceanic theory of ambient music").contains { $0.tag == TagRef(.setting, "Sea") })
+        XCTAssertTrue(KeywordTagger.suggestions(in: "She sails across the ocean.").contains { $0.tag == TagRef(.setting, "Sea") })
+        XCTAssertTrue(KeywordTagger.suggestions(in: "").isEmpty)
+    }
+
+    func testSeveralMatchesRaiseConfidence() {
+        let one = KeywordTagger.suggestions(in: "Told in letters.").first { $0.tag == TagRef(.style, "Epistolary") }
+        let two = KeywordTagger.suggestions(in: "An epistolary novel told in letters and diary entries and journals.")
+            .first { $0.tag == TagRef(.style, "Epistolary") }
+        XCTAssertNotNil(one)
+        XCTAssertGreaterThan(two?.confidence ?? 0, one?.confidence ?? 1)
+    }
+
+    func testSubjectsBecomeTags() {
+        let found = SubjectTagger.suggestions(from: ["Fiction, fantasy, general", "Circus", "Magic", "Nonsense"])
+        XCTAssertEqual(found.map(\.tag), [TagRef(.genre, "Fantasy"), TagRef(.setting, "Circus")])
+        XCTAssertEqual(found.first?.reason, "Listed under “Fiction, fantasy, general” on Open Library")
+    }
+
+    func testReplyParserAcceptsCommonShapes() {
+        let reply = """
+        mood: Dreamy, Mysterious
+        - Found family (trope)
+        2. "Slow"
+        ["Heist", "Totally Made Up"]
+        Style: lyrical prose
+        """
+        let tags = ModelReplyParser.parse(reply)
+        XCTAssertEqual(
+            tags,
+            [
+                TagRef(.mood, "Dreamy"), TagRef(.mood, "Mysterious"), TagRef(.trope, "Found family"),
+                TagRef(.pace, "Slow"), TagRef(.trope, "Heist"), TagRef(.style, "Lyrical prose")
+            ]
+        )
+        XCTAssertTrue(ModelReplyParser.parse("NONE").isEmpty)
+        XCTAssertTrue(ModelReplyParser.parse("   ").isEmpty)
+        XCTAssertEqual(ModelReplyParser.parse("mood: Fast"), [TagRef(.pace, "Fast")])
+    }
+
+    func testMergingCombinesDropsAndCaps() {
+        let dreamy = TagRef(.mood, "Dreamy")
+        let fromText = [
+            TagSuggestion(tag: dreamy, confidence: 0.5, reason: "Mentions “dreamlike”", sources: [.description]),
+            TagSuggestion(tag: TagRef(.trope, "Heist"), confidence: 0.3, reason: "weak", sources: [.description]),
+            TagSuggestion(tag: TagRef(.mood, "Cozy"), confidence: 0.6, reason: "", sources: [.description]),
+            TagSuggestion(tag: TagRef(.mood, "Funny"), confidence: 0.6, reason: "", sources: [.description]),
+            TagSuggestion(tag: TagRef(.mood, "Dark"), confidence: 0.6, reason: "", sources: [.description]),
+            TagSuggestion(tag: TagRef(.setting, "Circus"), confidence: 0.9, reason: "", sources: [.description])
+        ]
+        let fromModel = [TagSuggestion(tag: dreamy, confidence: 0.6, reason: "Suggested by the on-device model", sources: [.model])]
+        let merged = SuggestionMerger.merge([fromText, fromModel], excluding: [TagRef(.setting, "Circus")])
+
+        let dreamySuggestion = merged.first { $0.tag == dreamy }
+        XCTAssertEqual(dreamySuggestion?.confidence ?? 0, 0.8, accuracy: 0.0001)
+        XCTAssertEqual(dreamySuggestion?.sources, [.description, .model])
+        XCTAssertEqual(dreamySuggestion?.reason, "Mentions “dreamlike” · Suggested by the on-device model")
+        XCTAssertEqual(merged.first?.tag, dreamy, "Agreement should rank first")
+        XCTAssertFalse(merged.contains { $0.tag == TagRef(.trope, "Heist") }, "Below the minimum confidence")
+        XCTAssertFalse(merged.contains { $0.tag == TagRef(.setting, "Circus") }, "Excluded")
+        XCTAssertEqual(merged.filter { $0.tag.facet == .mood }.count, 3, "At most three moods")
+    }
+
+    func testPromptListsTheBookAndOnlyAllowedTags() {
+        let prompt = SuggestionPrompt(
+            title: "Piranesi", authors: ["Susanna Clarke"], year: 2020,
+            summary: "A man lives in an endless house.", subjects: ["Fantasy"]
+        )
+        XCTAssertTrue(prompt.prompt.contains("Book: Piranesi"))
+        XCTAssertTrue(prompt.prompt.contains("Author: Susanna Clarke"))
+        XCTAssertTrue(prompt.prompt.contains("Description: A man lives in an endless house."))
+        XCTAssertTrue(prompt.prompt.contains("trope: Found family"))
+        XCTAssertTrue(prompt.prompt.contains("pace: Slow, Medium, Fast"))
+        XCTAssertFalse(prompt.prompt.contains("contentWarning"))
+        XCTAssertTrue(prompt.instructions.contains("NONE"))
+
+        let blank = SuggestionPrompt(title: "Obscure", authors: [], year: nil, summary: nil, subjects: [])
+        XCTAssertTrue(blank.prompt.contains("Description: none available."))
+    }
+
+    func testWorkDescriptionComesInTwoShapes() throws {
+        let plain = try JSONDecoder().decode(OpenLibraryWork.self, from: Data(#"{"description": "A plain one.", "subjects": ["Magic"]}"#.utf8))
+        XCTAssertEqual(plain.cleanSummary, "A plain one.")
+        XCTAssertEqual(plain.subjects, ["Magic"])
+
+        let object = #"{"description": {"type": "/type/text", "value": "See [the book](https://example.com) now.\r\n\r\n----------\r\nSource: somewhere"}}"#
+        let wrapped = try JSONDecoder().decode(OpenLibraryWork.self, from: Data(object.utf8))
+        XCTAssertEqual(wrapped.cleanSummary, "See the book now.")
+
+        let none = try JSONDecoder().decode(OpenLibraryWork.self, from: Data("{}".utf8))
+        XCTAssertNil(none.cleanSummary)
+        XCTAssertEqual(OpenLibrary.workURL(key: "/works/OL1W")?.absoluteString, "https://openlibrary.org/works/OL1W.json")
+        XCTAssertNil(OpenLibrary.workURL(key: "/authors/OL1A"))
+    }
+}

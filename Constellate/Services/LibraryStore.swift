@@ -19,6 +19,7 @@ enum LibraryStore {
 
     static func add(_ ref: TagRef, to book: Book, in context: ModelContext) {
         book.suggestedTagKeys.removeAll { $0 == ref.key }
+        book.suggestionReasonLines.removeAll { $0.hasPrefix(ref.key + "\t") }
         guard !book.tags.contains(where: { $0.key == ref.key }) else { return }
         book.tags.append(tag(for: ref, in: context))
     }
@@ -29,6 +30,19 @@ enum LibraryStore {
 
     static func dismissSuggestion(_ ref: TagRef, for book: Book) {
         book.suggestedTagKeys.removeAll { $0 == ref.key }
+        book.suggestionReasonLines.removeAll { $0.hasPrefix(ref.key + "\t") }
+        if !book.dismissedTagKeys.contains(ref.key) {
+            book.dismissedTagKeys.append(ref.key)
+        }
+    }
+
+    /// Puts new suggestions first and keeps older ones that are still waiting for an answer.
+    static func setSuggestions(_ suggestions: [TagSuggestion], for book: Book) {
+        let newKeys = suggestions.map { $0.tag.key }
+        let kept = book.suggestedTagKeys.filter { !newKeys.contains($0) }
+        let keptLines = book.suggestionReasonLines.filter { line in kept.contains { line.hasPrefix($0 + "\t") } }
+        book.suggestedTagKeys = newKeys + kept
+        book.suggestionReasonLines = suggestions.map { "\($0.tag.key)\t\($0.reason)" } + keptLines
     }
 
     static func sameBook(_ book: Book, title: String, authors: [String]) -> Bool {

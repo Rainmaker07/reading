@@ -17,6 +17,7 @@ enum SampleData {
         let tags: [TagRef]
         var currentPage: Int? = nil
         var suggested: [TagRef] = []
+        var summary: String? = nil
     }
 
     static let entries: [Entry] = [
@@ -27,7 +28,8 @@ enum SampleData {
         Entry(title: "Piranesi", author: "Susanna Clarke", year: 2020, pages: 245, status: .reading, rating: nil, hue: 0.58, daysAgo: 0,
               tags: [g("Fantasy"), t("Unreliable narrator"), m("Dreamy"), m("Mysterious"), m("Reflective"), p("Slow"), s("Lyrical prose"),
                      s("First person"), place("Labyrinth")],
-              currentPage: 159),
+              currentPage: 159,
+              summary: "A man lives alone in an endless house of statues and tides, filling his journals with careful observations, until a stranger arrives and the truth about his own memory begins to unravel."),
         Entry(title: "The Starless Sea", author: "Erin Morgenstern", year: 2019, pages: 498, status: .read, rating: 3.5, hue: 0.75, daysAgo: 20,
               tags: [g("Fantasy"), t("Stories within stories"), t("Secret society"), m("Dreamy"), m("Mysterious"), m("Atmospheric"), p("Slow"),
                      s("Lyrical prose"), s("Non-linear"), s("Multiple POV"), place("Library")]),
@@ -76,6 +78,7 @@ enum SampleData {
             )
             book.coverHue = entry.hue
             book.currentPage = entry.currentPage
+            book.summary = entry.summary
             book.suggestedTagKeys = entry.suggested.map(\.key)
             context.insert(book)
             for ref in entry.tags {

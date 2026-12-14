@@ -8,6 +8,8 @@ struct BookDetailView: View {
     @Bindable var book: Book
     @Query private var allBooks: [Book]
     @State private var addingFacet: Facet?
+    @State private var suggesting = false
+    @State private var suggestionStatus: String?
 
     private var connections: [LinkedBook] {
         let byID = Dictionary(allBooks.map { ($0.fingerprintID, $0) }, uniquingKeysWith: { first, _ in first })
@@ -29,9 +31,7 @@ struct BookDetailView: View {
                     progress(pages: pages)
                 }
                 tagSection
-                if !book.suggestedTags.isEmpty {
-                    suggestions
-                }
+                suggestionSection
                 connectionSection
             }
             .padding(.horizontal, 20)
@@ -144,38 +144,108 @@ struct BookDetailView: View {
         }
     }
 
-    private var suggestions: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Suggested tags", systemImage: "sparkles")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.muted)
+    private var suggestionSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Suggested tags", systemImage: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.muted)
+                Spacer()
+                if book.suggestedTags.count > 1 {
+                    Button("Accept all") {
+                        for tag in book.suggestedTags {
+                            LibraryStore.add(tag, to: book, in: context)
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("accept-all-button")
+                }
+                Button {
+                    Task { await suggestTags() }
+                } label: {
+                    if suggesting {
+                        ProgressView().frame(width: 18, height: 18)
+                    } else {
+                        Label("Suggest", systemImage: "wand.and.stars")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
+                .buttonStyle(.glass)
+                .foregroundStyle(Theme.ink)
+                .disabled(suggesting)
+                .accessibilityLabel("Suggest tags")
+                .accessibilityIdentifier("suggest-tags-button")
+            }
+
             ForEach(book.suggestedTags, id: \.self) { tag in
-                HStack(spacing: 10) {
-                    TagChip(tag: tag)
-                    Text(tag.facet.displayName)
-                        .font(.caption)
-                        .foregroundStyle(Theme.muted)
-                    Spacer()
-                    Button {
-                        LibraryStore.add(tag, to: book, in: context)
-                    } label: {
-                        Image(systemName: "checkmark").frame(width: 22, height: 22)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) {
+                        TagChip(tag: tag)
+                        Text(tag.facet.displayName)
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
+                        Spacer()
+                        Button {
+                            LibraryStore.add(tag, to: book, in: context)
+                        } label: {
+                            Image(systemName: "checkmark").frame(width: 22, height: 22)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Theme.accent)
+                        .accessibilityLabel("Accept \(tag.name)")
+                        Button {
+                            LibraryStore.dismissSuggestion(tag, for: book)
+                        } label: {
+                            Image(systemName: "xmark").frame(width: 22, height: 22)
+                        }
+                        .buttonStyle(.glass)
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityLabel("Reject \(tag.name)")
                     }
-                    .buttonStyle(.glassProminent)
-                    .tint(Theme.accent)
-                    .accessibilityLabel("Accept \(tag.name)")
-                    Button {
-                        LibraryStore.dismissSuggestion(tag, for: book)
-                    } label: {
-                        Image(systemName: "xmark").frame(width: 22, height: 22)
+                    if let reason = book.reason(for: tag) {
+                        Text(reason)
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
                     }
-                    .buttonStyle(.glass)
-                    .foregroundStyle(Theme.ink)
-                    .accessibilityLabel("Reject \(tag.name)")
                 }
             }
+
+            if book.suggestedTags.isEmpty && suggestionStatus == nil {
+                Text("Tap Suggest to read this book's description and look for tropes, moods and style.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
+            if let suggestionStatus {
+                Text(suggestionStatus)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+    }
+
+    private func suggestTags() async {
+        suggesting = true
+        let outcome = await TagSuggestionService.suggest(for: book)
+        if (book.summary ?? "").isEmpty, let found = outcome.summary {
+            book.summary = found
+        }
+        if book.openLibraryKey == nil {
+            book.openLibraryKey = outcome.openLibraryKey
+        }
+        LibraryStore.setSuggestions(outcome.suggestions, for: book)
+
+        var lines: [String] = []
+        if let note = outcome.note { lines.append(note) }
+        if !outcome.suggestions.isEmpty {
+            lines.append(outcome.usedModel
+                ? "Read with the on-device model and the description."
+                : "Read from the description and subjects. The on-device model isn't available here.")
+        }
+        suggestionStatus = lines.isEmpty ? nil : lines.joined(separator: " ")
+        suggesting = false
     }
 
     private var connectionSection: some View {

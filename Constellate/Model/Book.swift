@@ -20,6 +20,11 @@ final class Book {
     var review: String?
     var coverHue: Double = 0.06
     var suggestedTagKeys: [String] = []
+    /// One line per suggestion, "tag key", a tab, then why it was suggested.
+    var suggestionReasonLines: [String] = []
+    var dismissedTagKeys: [String] = []
+    /// The description, fetched once from Open Library and kept for tag suggestions.
+    var summary: String?
     @Relationship(deleteRule: .nullify, inverse: \BookTag.books)
     var tags: [BookTag] = []
 
@@ -74,6 +79,11 @@ final class Book {
     var suggestedTags: [TagRef] {
         let existing = tagRefs
         return suggestedTagKeys.compactMap { TagRef(key: $0) }.filter { !existing.contains($0) }
+    }
+
+    func reason(for tag: TagRef) -> String? {
+        let prefix = tag.key + "\t"
+        return suggestionReasonLines.first { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) }
     }
 
     func tags(in facet: Facet) -> [TagRef] {

@@ -11,21 +11,39 @@ struct OpenLibraryClient {
         let looksLikeISBN = (digits.count == 10 || digits.count == 13) && trimmed.count <= 17
             && trimmed.allSatisfy { $0.isNumber || $0 == "-" || $0 == " " || $0 == "X" || $0 == "x" }
         let url = looksLikeISBN ? OpenLibrary.searchURL(isbn: digits) : OpenLibrary.searchURL(query: trimmed)
-        return try await fetch(url)
+        return try await fetchDocs(url)
     }
 
     func search(subjects: [String]) async throws -> [OpenLibraryDoc] {
-        try await fetch(OpenLibrary.searchURL(subjects: subjects))
+        try await fetchDocs(OpenLibrary.searchURL(subjects: subjects))
     }
 
-    private func fetch(_ url: URL) async throws -> [OpenLibraryDoc] {
+    /// The best match for a book we only know by title and author.
+    func findWork(title: String, authors: [String]) async throws -> OpenLibraryDoc? {
+        let query = ([title] + authors.prefix(1)).joined(separator: " ")
+        let docs = try await fetchDocs(OpenLibrary.searchURL(query: query, limit: 5))
+        let wanted = title.lowercased()
+        return docs.first { $0.title.lowercased() == wanted } ?? docs.first
+    }
+
+    /// The description and subjects for a work.
+    func work(forKey key: String) async throws -> OpenLibraryWork {
+        guard let url = OpenLibrary.workURL(key: key) else { throw URLError(.badURL) }
+        return try JSONDecoder().decode(OpenLibraryWork.self, from: try await data(from: url))
+    }
+
+    private func fetchDocs(_ url: URL) async throws -> [OpenLibraryDoc] {
+        try JSONDecoder().decode(OpenLibrarySearchResponse.self, from: try await data(from: url)).docs
+    }
+
+    private func data(from url: URL) async throws -> Data {
         var request = URLRequest(url: url)
         request.setValue("Constellate/0.1 (personal reading app)", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }
-        return try JSONDecoder().decode(OpenLibrarySearchResponse.self, from: data).docs
+        return data
     }
 }
 
