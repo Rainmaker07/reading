@@ -35,6 +35,7 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: IconLamplight IconNight IconBookmark IconSpines IconGlow
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
   ConstellateUITests:
     type: bundle.ui-testing
     platform: iOS
