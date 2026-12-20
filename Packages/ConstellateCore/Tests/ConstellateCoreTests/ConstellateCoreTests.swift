@@ -428,3 +428,43 @@ final class CoverSourcesTests: XCTestCase {
     }
 }
 
+final class OnlineTagTests: XCTestCase {
+    func testGoogleInfoNeedsMatchingTitle() {
+        let json = #"{"items":[{"volumeInfo":{"title":"Other","description":"No"}},{"volumeInfo":{"title":"Piranesi","description":"An endless house.","categories":["Fiction / Fantasy / Contemporary"]}}]}"#
+        let info = GoogleBooksInfo.parse(Data(json.utf8), title: "Piranesi")
+        XCTAssertEqual(info?.description, "An endless house.")
+        XCTAssertEqual(info?.categories, ["Fiction", "Fantasy", "Contemporary"])
+        XCTAssertNil(GoogleBooksInfo.parse(Data(json.utf8), title: "Dune"))
+    }
+
+    func testHardcoverParsesObjectOrStringResults() {
+        let doc = #"{"hits":[{"document":{"id":"42","title":"Piranesi","moods":["Mysterious","Reflective"],"genres":["Fantasy"],"tags":["Unreliable narrator"],"content_warnings":["Confinement"]}}]}"#
+        let wrapped: [String: Any] = ["data": ["search": ["results": doc]]]
+        let asObject = String(data: try! JSONSerialization.data(withJSONObject: wrapped), encoding: .utf8)!
+        let asRaw = #"{"data":{"search":{"results":"# + doc + #"}}}"#
+        for body in [asObject, asRaw] {
+            let book = HardcoverBook.parseSearch(Data(body.utf8), title: "Piranesi")
+            XCTAssertEqual(book?.id, 42)
+            XCTAssertEqual(book?.moods, ["Mysterious", "Reflective"])
+            XCTAssertEqual(book?.contentWarnings, ["Confinement"])
+        }
+        XCTAssertNil(HardcoverBook.parseSearch(Data(asRaw.utf8), title: "Dune"))
+        XCTAssertNil(HardcoverBook.parseSearch(Data("{}".utf8), title: "Piranesi"))
+    }
+
+    func testCommunityTaggerKeepsOnlyKnownTagsExceptWarnings() {
+        let book = HardcoverBook(id: 1, genres: ["Fantasy"], moods: ["Mysterious", "zzzz nonsense"], tags: [], contentWarnings: ["Confinement"])
+        let out = CommunityTagger.suggestions(from: book)
+        XCTAssertTrue(out.contains { $0.tag.name == "Mysterious" })
+        XCTAssertFalse(out.contains { $0.tag.name.lowercased().contains("zzzz") })
+        XCTAssertTrue(out.contains { $0.tag.facet == .contentWarning && $0.tag.name == "Confinement" })
+        XCTAssertTrue(out.allSatisfy { $0.sources == [.community] })
+    }
+
+    func testSearchBodyIsJSON() {
+        let body = HardcoverBook.searchBody(title: "Piranesi", author: "Clarke")
+        let object = body.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        XCTAssertNotNil(object?["query"])
+    }
+}
+

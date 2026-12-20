@@ -62,6 +62,14 @@ final class ConstellateUITests: XCTestCase {
         snapshot(app, "08-AppIcons")
         app.buttons["Done"].firstMatch.tap()
 
+        let fillButton = app.buttons["fill-in-tags-button"]
+        XCTAssertTrue(fillButton.waitForExistence(timeout: 5), "Fill in tags button is missing")
+        fillButton.tap()
+        XCTAssertTrue(app.buttons["suggest-all-button"].waitForExistence(timeout: 5), "Suggest for all button is missing")
+        XCTAssertTrue(element(containing: "Hardcover", in: app).waitForExistence(timeout: 5), "Hardcover card is missing")
+        snapshot(app, "10-FillInTags")
+        app.buttons["Done"].firstMatch.tap()
+
         let reading = app.buttons["current-Piranesi"].firstMatch
         if reading.waitForExistence(timeout: 5) {
             reading.tap()

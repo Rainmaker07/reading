@@ -10,6 +10,7 @@ struct LibraryView: View {
     @State private var showingImporter = false
     @State private var showingManualAdd = false
     @State private var showingIcons = false
+    @State private var showingFill = false
     @State private var importMessage: String?
 
     private var shelfBooks: [Book] {
@@ -80,6 +81,15 @@ struct LibraryView: View {
                     .accessibilityLabel("Choose app icon")
                     .accessibilityIdentifier("app-icon-button")
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingFill = true
+                    } label: {
+                        Image(systemName: "sparkles")
+                    }
+                    .accessibilityLabel("Fill in tags")
+                    .accessibilityIdentifier("fill-in-tags-button")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Add a book by hand", systemImage: "square.and.pencil") { showingManualAdd = true }
@@ -92,6 +102,9 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $showingManualAdd) {
                 AddBookManuallyView()
+            }
+            .sheet(isPresented: $showingFill) {
+                FillInTagsView()
             }
             .sheet(isPresented: $showingIcons) {
                 AppIconPickerView()

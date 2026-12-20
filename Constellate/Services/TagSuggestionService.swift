@@ -13,6 +13,7 @@ enum TagSuggestionService {
         let summary: String?
         let openLibraryKey: String?
         let usedModel: Bool
+        let usedCommunity: Bool
         let note: String?
     }
 
@@ -41,11 +42,38 @@ enum TagSuggestionService {
             } catch {
                 note = "Couldn't reach Open Library, so I only used what's already saved on this book."
             }
+
+            // Google Books fills the gap when Open Library has no description.
+            if let url = GoogleBooksInfo.url(isbn: book.isbn, title: book.title, author: book.authors.first),
+               (summary ?? "").isEmpty || subjects.isEmpty,
+               let (data, _) = try? await URLSession.shared.data(from: url),
+               let info = GoogleBooksInfo.parse(data, title: book.title) {
+                if (summary ?? "").isEmpty { summary = info.description }
+                subjects += info.categories
+                if note != nil, !(summary ?? "").isEmpty || !subjects.isEmpty { note = nil }
+            }
+        }
+
+        // What readers on Hardcover tagged it with, when the user has added a token.
+        var community: [TagSuggestion] = []
+        var usedCommunity = false
+        if !isOffline, HardcoverToken.isSet {
+            do {
+                if let found = try await HardcoverClient().tags(title: book.title, author: book.authors.first) {
+                    community = CommunityTagger.suggestions(from: found)
+                    usedCommunity = !community.isEmpty
+                }
+            } catch HardcoverClient.Failure.rejected {
+                note = "Hardcover didn't accept the token. Check it under Library → ✦ Fill in tags."
+            } catch {
+                // Hardcover being down shouldn't hide the other suggestions.
+            }
         }
 
         var lists: [[TagSuggestion]] = [
             KeywordTagger.suggestions(in: [book.title, summary ?? ""].joined(separator: ". ")),
-            SubjectTagger.suggestions(from: subjects)
+            SubjectTagger.suggestions(from: subjects),
+            community
         ]
 
         var usedModel = false
@@ -69,12 +97,12 @@ enum TagSuggestionService {
         let merged = SuggestionMerger.merge(lists, excluding: excluded)
 
         if merged.isEmpty && note == nil {
-            if (summary ?? "").isEmpty && subjects.isEmpty {
+            if (summary ?? "").isEmpty && subjects.isEmpty && !usedCommunity {
                 note = "There's no description to read for this book yet, so nothing stood out."
             } else {
                 note = "Nothing new stood out beyond the tags this book already has."
             }
         }
-        return Outcome(suggestions: merged, summary: summary, openLibraryKey: key, usedModel: usedModel, note: note)
+        return Outcome(suggestions: merged, summary: summary, openLibraryKey: key, usedModel: usedModel, usedCommunity: usedCommunity, note: note)
     }
 }

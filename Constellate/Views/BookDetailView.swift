@@ -264,13 +264,16 @@ struct BookDetailView: View {
             book.openLibraryKey = outcome.openLibraryKey
         }
         LibraryStore.setSuggestions(outcome.suggestions, for: book)
+        book.suggestionsChecked = true
 
         var lines: [String] = []
         if let note = outcome.note { lines.append(note) }
         if !outcome.suggestions.isEmpty {
-            lines.append(outcome.usedModel
-                ? "Read with the on-device model and the description."
-                : "Read from the description and subjects. The on-device model isn't available here.")
+            var parts = outcome.usedModel
+                ? "Read with the on-device model and the description"
+                : "Read from the description and subjects"
+            if outcome.usedCommunity { parts += ", plus what Hardcover readers tagged" }
+            lines.append(parts + (outcome.usedModel ? "." : ". The on-device model isn't available here."))
         }
         suggestionStatus = lines.isEmpty ? nil : lines.joined(separator: " ")
         suggesting = false
