@@ -468,3 +468,33 @@ final class OnlineTagTests: XCTestCase {
     }
 }
 
+final class RegionTests: XCTestCase {
+    func testTwoSeparatedGroupsGetTheirOwnNames() {
+        var positions: [LayoutPoint] = []
+        var tags: [Set<TagRef>] = []
+        for i in 0..<5 {
+            positions.append(LayoutPoint(x: 0.2 + Double(i) * 0.01, y: 0.2))
+            tags.append([TagRef(.mood, "Dreamy")])
+        }
+        for i in 0..<5 {
+            positions.append(LayoutPoint(x: 0.8 + Double(i) * 0.01, y: 0.8))
+            tags.append([TagRef(.mood, "Tense")])
+        }
+        let labels = Regions.labels(positions: positions, tags: tags, weight: { _ in 1 })
+        XCTAssertEqual(Set(labels.map(\.title)), ["Dreamy", "Tense"])
+        XCTAssertTrue(labels.allSatisfy { $0.count == 5 })
+    }
+
+    func testTooFewBooksGiveNoRegions() {
+        let few = (0..<4).map { LayoutPoint(x: Double($0) / 4, y: 0.5) }
+        XCTAssertTrue(Regions.labels(positions: few, tags: few.map { _ in [TagRef(.mood, "Dreamy")] }, weight: { _ in 1 }).isEmpty)
+    }
+
+    func testRegionNamesAreNotReused() {
+        let positions = (0..<12).map { LayoutPoint(x: $0 < 6 ? 0.2 : 0.8, y: 0.5 + Double($0 % 6) * 0.01) }
+        let tags = positions.map { _ in Set([TagRef(.mood, "Dreamy")]) }
+        let labels = Regions.labels(positions: positions, tags: tags, weight: { _ in 1 })
+        XCTAssertEqual(labels.count, 1)
+    }
+}
+

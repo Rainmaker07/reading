@@ -237,3 +237,83 @@ public struct TasteMap: Sendable {
         return groups.keys.sorted().map { groups[$0] ?? [] }
     }
 }
+
+/// A name for a region of the map, such as "Dreamy" over the cluster of dreamy books.
+public struct RegionLabel: Sendable, Identifiable, Hashable {
+    public let id: Int
+    public let title: String
+    public let position: LayoutPoint
+    public let count: Int
+}
+
+public enum Regions {
+    /// Splits the placed books into a handful of regions (k-means on position) and names each after
+    /// the tag its books share most, favouring rarer tags. A tag names at most one region.
+    public static func labels(
+        positions: [LayoutPoint],
+        tags: [Set<TagRef>],
+        weight: (TagRef) -> Double,
+        maxRegions: Int = 8
+    ) -> [RegionLabel] {
+        let n = positions.count
+        guard n >= 6, tags.count == n else { return [] }
+        let k = min(max(n / 6, 2), maxRegions)
+
+        // Farthest-first starting points, so the result never depends on random choices.
+        let meanX = positions.map(\.x).reduce(0, +) / Double(n)
+        let meanY = positions.map(\.y).reduce(0, +) / Double(n)
+        func dist(_ a: LayoutPoint, _ b: LayoutPoint) -> Double {
+            (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)
+        }
+        var centers = [positions.min { dist($0, LayoutPoint(x: meanX, y: meanY)) < dist($1, LayoutPoint(x: meanX, y: meanY)) }!]
+        while centers.count < k {
+            let next = positions.max { a, b in
+                centers.map { dist(a, $0) }.min()! < centers.map { dist(b, $0) }.min()!
+            }!
+            centers.append(next)
+        }
+
+        var assignment = Array(repeating: 0, count: n)
+        for _ in 0..<12 {
+            for i in 0..<n {
+                assignment[i] = centers.indices.min { dist(positions[i], centers[$0]) < dist(positions[i], centers[$1]) }!
+            }
+            for c in centers.indices {
+                let members = assignment.indices.filter { assignment[$0] == c }
+                guard !members.isEmpty else { continue }
+                centers[c] = LayoutPoint(
+                    x: members.map { positions[$0].x }.reduce(0, +) / Double(members.count),
+                    y: members.map { positions[$0].y }.reduce(0, +) / Double(members.count)
+                )
+            }
+        }
+
+        var groups = centers.indices.map { c in assignment.indices.filter { assignment[$0] == c } }
+        groups.sort { $0.count > $1.count }
+        var used = Set<TagRef>()
+        var labels: [RegionLabel] = []
+        for (id, members) in groups.enumerated() where members.count >= 3 {
+            var counts: [TagRef: Int] = [:]
+            for m in members { for tag in tags[m] { counts[tag, default: 0] += 1 } }
+            let need = max(2, Int((Double(members.count) * 0.3).rounded(.up)))
+            let best = counts
+                .filter { $0.value >= need && !used.contains($0.key) }
+                .max { lhs, rhs in
+                    let l = Double(lhs.value) * weight(lhs.key)
+                    let r = Double(rhs.value) * weight(rhs.key)
+                    return l == r ? rhs.key < lhs.key : l < r
+                }
+            guard let tag = best?.key else { continue }
+            used.insert(tag)
+            labels.append(RegionLabel(
+                id: id, title: tag.name,
+                position: LayoutPoint(
+                    x: members.map { positions[$0].x }.reduce(0, +) / Double(members.count),
+                    y: members.map { positions[$0].y }.reduce(0, +) / Double(members.count)
+                ),
+                count: members.count
+            ))
+        }
+        return labels
+    }
+}
