@@ -16,15 +16,19 @@ struct FillInTagsView: View {
     @State private var total = 0
     @State private var worker: Task<Void, Never>?
     @State private var finished = false
+    @State private var confirmingAccept = false
+    @State private var acceptedCount: Int?
 
     private var waiting: [Book] { books.filter { !$0.suggestionsChecked } }
-    private var withSuggestions: Int { books.filter { !$0.suggestedTagKeys.isEmpty }.count }
+    private var withSuggestions: Int { books.filter { !$0.suggestedTags.isEmpty }.count }
+    private var pendingTags: Int { books.reduce(0) { $0 + $1.suggestedTags.count } }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     suggestAllCard
+                    acceptAllCard
                     hardcoverCard
                 }
                 .padding(20)
@@ -79,6 +83,59 @@ struct FillInTagsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+    }
+
+    private var acceptAllCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Accept suggestions").sectionTitleStyle()
+            if let acceptedCount {
+                Label("Added \(acceptedCount) tags", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.accent)
+            }
+            if pendingTags > 0 {
+                Text("\(pendingTags) suggested tags are waiting on \(withSuggestions) books. Suggestions don't count for the Map or Discover until they are accepted.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+                Button {
+                    confirmingAccept = true
+                } label: {
+                    Label("Accept all \(pendingTags) tags", systemImage: "checkmark.circle")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.glass)
+                .foregroundStyle(Theme.ink)
+                .accessibilityIdentifier("accept-everything-button")
+            } else if acceptedCount == nil {
+                Text("Nothing waiting. Run the suggestions above first.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
+        .confirmationDialog(
+            "Add \(pendingTags) tags to \(withSuggestions) books?",
+            isPresented: $confirmingAccept,
+            titleVisibility: .visible
+        ) {
+            Button("Accept all") { acceptEverything() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You can still remove any tag from a book's page.")
+        }
+    }
+
+    private func acceptEverything() {
+        var added = 0
+        for book in books {
+            for tag in book.suggestedTags {
+                LibraryStore.add(tag, to: book, in: context)
+                added += 1
+            }
+        }
+        try? context.save()
+        acceptedCount = added
     }
 
     private var hardcoverCard: some View {

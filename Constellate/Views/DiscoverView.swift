@@ -55,6 +55,12 @@ struct DiscoverView: View {
                 DiscoverTagPicker(include: $include, exclude: $exclude)
             }
             .onAppear(perform: pickStartingSeed)
+            .task(id: autoSearchKey) {
+                guard !autoSearchKey.isEmpty else { return }
+                try? await Task.sleep(for: .milliseconds(500))
+                guard !Task.isCancelled else { return }
+                await searchOnline()
+            }
         }
     }
 
@@ -159,9 +165,7 @@ struct DiscoverView: View {
             Text("From your want-to-read").sectionTitleStyle()
             let found = results
             if found.isEmpty {
-                Text(include.isEmpty && seedID == nil
-                     ? "Pick a few tags or a book you loved, and the best matches from your shelves appear here."
-                     : "Nothing on your want-to-read shelf matches yet. Try Open Library below.")
+                Text(emptyMessage)
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -202,6 +206,28 @@ struct DiscoverView: View {
                 }
             }
         }
+    }
+
+    /// Says why nothing matched, so an empty shelf and untagged books aren't mistaken for each other.
+    private var emptyMessage: String {
+        if include.isEmpty && seedID == nil {
+            return "Pick a few tags or a book you loved, and the best matches from your shelves appear here."
+        }
+        let waiting = books.filter { $0.status == .wantToRead || $0.status == .reading }
+        let more = searchSubjects.isEmpty ? "" : " New books from Open Library are below."
+        if waiting.isEmpty {
+            return "Your want-to-read shelf is empty, so there is nothing here to rank." + more
+        }
+        if waiting.allSatisfy({ $0.tags.isEmpty }) {
+            return "The \(waiting.count) books on your want-to-read shelf have no tags yet. Tap ✦ on the Library tab to fill them in." + more
+        }
+        return "None of your \(waiting.count) want-to-read books share tags with this." + more
+    }
+
+    /// When the shelf has no match, the Open Library search runs by itself, once per choice of tags or book.
+    private var autoSearchKey: String {
+        guard !TagSuggestionService.isOffline, results.isEmpty else { return "" }
+        return searchSubjects.joined(separator: "|")
     }
 
     private var searchSubjects: [String] {
