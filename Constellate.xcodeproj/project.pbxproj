@@ -12,9 +12,11 @@
 		219C413F064CE9DAEF24ABF1 /* TasteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98BC9E12BCD25FAF2130D7C5 /* TasteMapView.swift */; };
 		23AEEC5F10B8AB9C69FF8CC9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92EA4D0D81539E12491BA004 /* Theme.swift */; };
 		2C90332FDE7DEEEA824C9EA9 /* OpenLibraryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */; };
+		583D9893DFAAF01C1D0D153F /* FillInTagsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0DC20B475E21937D3DF271E /* FillInTagsView.swift */; };
 		587B50EDCF99BEC62C812BF9 /* ConstellateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29CFC4CE07AB095E1AAFF740 /* ConstellateApp.swift */; };
 		5C9D59B0C04CAA5A3D911C05 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 358D6FC45F00E4103444DF03 /* LibraryStore.swift */; };
 		5E740A129C90744B75EFF639 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 89B7CDA56B3E20A246FA4378 /* Assets.xcassets */; };
+		697426E184664D26DC510C93 /* HardcoverClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C46E1E9F2784654273072C /* HardcoverClient.swift */; };
 		79252BAD74C7CA9988C14587 /* ConstellateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32F01AC27E87E288DCEEED1 /* ConstellateUITests.swift */; };
 		797ADD3A60A5AAE31E47565A /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F20C020C37E8132DF463076 /* SampleData.swift */; };
 		7AEBA0EEA968673BF789832A /* AppIconPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80D3680C1267F5C86D5811B0 /* AppIconPickerView.swift */; };
@@ -42,6 +44,7 @@
 /* Begin PBXFileReference section */
 		02103867DC9D2BDE6BC1F75E /* Constellate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Constellate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0444307ABEF843AA83EE73B3 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
+		04C46E1E9F2784654273072C /* HardcoverClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverClient.swift; sourceTree = "<group>"; };
 		073B0DD5867081A6913D14AD /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		11039B88C6DA9CE7483BB5FD /* TagSuggestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagSuggestionService.swift; sourceTree = "<group>"; };
 		2872184F76459BA34495CE78 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
@@ -62,6 +65,7 @@
 		C871A6A281FCE027CE946405 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		E859EA36BF70E6374BF594DC /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		EBCA45A59883FA5BFD25FFF0 /* BookDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookDetailView.swift; sourceTree = "<group>"; };
+		F0DC20B475E21937D3DF271E /* FillInTagsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FillInTagsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				416DA9751C02893372762CA1 /* CoverService.swift */,
+				04C46E1E9F2784654273072C /* HardcoverClient.swift */,
 				358D6FC45F00E4103444DF03 /* LibraryStore.swift */,
 				9008CCBACFAE8E28BBEFE4D4 /* OnDeviceTagModel.swift */,
 				8077C2A8CADE71550081D953 /* OpenLibraryClient.swift */,
@@ -168,6 +173,7 @@
 				EBCA45A59883FA5BFD25FFF0 /* BookDetailView.swift */,
 				2872184F76459BA34495CE78 /* Components.swift */,
 				E859EA36BF70E6374BF594DC /* DiscoverView.swift */,
+				F0DC20B475E21937D3DF271E /* FillInTagsView.swift */,
 				073B0DD5867081A6913D14AD /* LibraryView.swift */,
 				5706CB21518A0E068C92B8DF /* SearchBooksView.swift */,
 				C871A6A281FCE027CE946405 /* StatsView.swift */,
@@ -289,6 +295,8 @@
 				587B50EDCF99BEC62C812BF9 /* ConstellateApp.swift in Sources */,
 				C6376A117FA97D71E2DCA3F9 /* CoverService.swift in Sources */,
 				0D96D64F4FB4A15E97FE0EF9 /* DiscoverView.swift in Sources */,
+				583D9893DFAAF01C1D0D153F /* FillInTagsView.swift in Sources */,
+				697426E184664D26DC510C93 /* HardcoverClient.swift in Sources */,
 				5C9D59B0C04CAA5A3D911C05 /* LibraryStore.swift in Sources */,
 				D314D9E360F469985B88A5EC /* LibraryView.swift in Sources */,
 				969DC54C007B1CB068677E92 /* OnDeviceTagModel.swift in Sources */,
@@ -339,6 +347,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Constellate;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Constellate uses the camera to scan the barcode on a book.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -422,6 +431,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Constellate;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Constellate uses the camera to scan the barcode on a book.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
