@@ -258,7 +258,7 @@ private struct SkyMap: View {
 
     private var liveZoom: CGFloat { min(max(zoom * pinch, 1), maxZoom) }
 
-    private func frame(in size: CGSize) -> Frame {
+    private func makeFrame(in size: CGSize) -> Frame {
         let fit = min(size.width / SkyBuilder.worldWidth, size.height / SkyBuilder.worldHeight)
         let ratio = liveZoom / zoom
         return Frame(
@@ -332,7 +332,7 @@ private struct SkyMap: View {
     }
 
     private func select(near location: CGPoint, in size: CGSize) {
-        let frame = frame(in: size)
+        let frame = makeFrame(in: size)
         var best: (index: Int, distance: CGFloat)?
         for (index, star) in data.stars.enumerated() {
             let p = frame.point(star.x, star.y)
@@ -343,7 +343,7 @@ private struct SkyMap: View {
     }
 
     private func draw(into context: inout GraphicsContext, size: CGSize) {
-        let frame = frame(in: size)
+        let frame = makeFrame(in: size)
         let z = liveZoom
         let visible = CGRect(origin: .zero, size: size).insetBy(dx: -40, dy: -40)
         let points = data.stars.map { frame.point($0.x, $0.y) }
