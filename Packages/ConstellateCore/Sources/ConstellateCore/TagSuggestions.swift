@@ -6,6 +6,7 @@ public enum SuggestionSource: String, Sendable, Hashable, CaseIterable {
     case subjects
     case model
     case community
+    case claude
 }
 
 /// A tag the app thinks fits a book, with how sure it is and why.
