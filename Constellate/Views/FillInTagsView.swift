@@ -10,9 +10,6 @@ struct FillInTagsView: View {
     @Query(sort: \Book.dateAdded) private var books: [Book]
 
     @State private var token = ""
-    @State private var claudeKey = ""
-    @State private var hasClaudeKey = AnthropicKey.isSet
-    @AppStorage(ClaudeModel.storageKey) private var claudeModel = ClaudeModel.opus.rawValue
     @State private var hasToken = HardcoverToken.isSet
     @State private var running = false
     @State private var done = 0
@@ -30,7 +27,6 @@ struct FillInTagsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    claudeCard
                     suggestAllCard
                     acceptAllCard
                     hardcoverCard
@@ -83,50 +79,6 @@ struct FillInTagsView: View {
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                 }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard()
-    }
-
-    private var claudeCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Claude").sectionTitleStyle()
-            Text("Claude reads each book the way a librarian would and suggests moods, tropes, themes and style, with a short reason for each. It is far better than the free keyword guesses. It needs an Anthropic API key from console.anthropic.com (separate from a claude.ai chat plan, billed per use). Each book's title, author and description are sent to Anthropic.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.muted)
-            if hasClaudeKey {
-                Label("Key saved. Claude is on.", systemImage: "checkmark.seal.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.accent)
-                Picker("Model", selection: $claudeModel) {
-                    ForEach(ClaudeModel.allCases) { model in
-                        Text("\(model.title) (\(model.costNote))").tag(model.rawValue)
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(Theme.accent)
-                .accessibilityIdentifier("claude-model-picker")
-                Button("Remove key", role: .destructive) {
-                    AnthropicKey.remove()
-                    hasClaudeKey = false
-                }
-                .buttonStyle(.glass)
-            } else {
-                SecureField("Paste your Anthropic API key", text: $claudeKey)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .textContentType(.password)
-                    .padding(12)
-                    .background(.white.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityIdentifier("claude-key-field")
-                Button("Save key") {
-                    AnthropicKey.save(claudeKey)
-                    claudeKey = ""
-                    hasClaudeKey = AnthropicKey.isSet
-                }
-                .buttonStyle(.glass)
-                .disabled(claudeKey.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

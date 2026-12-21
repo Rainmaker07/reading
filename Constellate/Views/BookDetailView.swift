@@ -269,13 +269,11 @@ struct BookDetailView: View {
         var lines: [String] = []
         if let note = outcome.note { lines.append(note) }
         if !outcome.suggestions.isEmpty {
-            var parts = outcome.usedClaude
-                ? "Read by Claude"
-                : outcome.usedModel
-                    ? "Read with the on-device model and the description"
-                    : "Read from the description and subjects"
+            var parts = outcome.usedModel
+                ? "Read with the on-device model and the description"
+                : "Read from the description and subjects"
             if outcome.usedCommunity { parts += ", plus what Hardcover readers tagged" }
-            lines.append(parts + (outcome.usedModel || outcome.usedClaude ? "." : ". The on-device model isn't available here."))
+            lines.append(parts + (outcome.usedModel ? "." : ". The on-device model isn't available here."))
         }
         suggestionStatus = lines.isEmpty ? nil : lines.joined(separator: " ")
         suggesting = false

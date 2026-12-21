@@ -14,7 +14,6 @@ enum TagSuggestionService {
         let openLibraryKey: String?
         let usedModel: Bool
         let usedCommunity: Bool
-        let usedClaude: Bool
         let note: String?
     }
 
@@ -57,13 +56,11 @@ enum TagSuggestionService {
 
         // What readers on Hardcover tagged it with, when the user has added a token.
         var community: [TagSuggestion] = []
-        var readerTags: [String] = []
         var usedCommunity = false
         if !isOffline, HardcoverToken.isSet {
             do {
                 if let found = try await HardcoverClient().tags(title: book.title, author: book.authors.first) {
                     community = CommunityTagger.suggestions(from: found)
-                    readerTags = found.moods + found.genres + found.tags
                     usedCommunity = !community.isEmpty
                 }
             } catch HardcoverClient.Failure.rejected {
@@ -73,41 +70,14 @@ enum TagSuggestionService {
             }
         }
 
-        // Claude reads the book the way a librarian would; when it's on, it leads and the crude
-        // keyword guesses stay out of the way.
-        var claude: [TagSuggestion] = []
-        var usedClaude = false
-        if !isOffline, AnthropicKey.isSet {
-            do {
-                claude = try await ClaudeClient().tags(
-                    title: book.title, authors: book.authors, year: book.year,
-                    summary: summary, subjects: subjects, readerTags: readerTags
-                )
-                usedClaude = !claude.isEmpty
-            } catch ClaudeClient.Failure.rejected {
-                note = "Claude didn't accept the API key. Check it under Library → ✦ Fill in tags."
-            } catch ClaudeClient.Failure.busy {
-                note = "Claude is busy right now, so I used the free methods instead. Try again in a minute."
-            } catch ClaudeClient.Failure.refused {
-                note = "Claude declined to tag this one, so I used the free methods instead."
-            } catch {
-                note = "Couldn't get an answer from Claude, so I used the free methods instead."
-            }
-        }
-
-        var lists: [[TagSuggestion]]
-        if usedClaude {
-            lists = [claude, community, SubjectTagger.suggestions(from: subjects)]
-        } else {
-            lists = [
-                KeywordTagger.suggestions(in: [book.title, summary ?? ""].joined(separator: ". ")),
-                SubjectTagger.suggestions(from: subjects),
-                community
-            ]
-        }
+        var lists: [[TagSuggestion]] = [
+            KeywordTagger.suggestions(in: [book.title, summary ?? ""].joined(separator: ". ")),
+            SubjectTagger.suggestions(from: subjects),
+            community
+        ]
 
         var usedModel = false
-        if !isOffline, !usedClaude, OnDeviceTagModel.isAvailable {
+        if !isOffline, OnDeviceTagModel.isAvailable {
             let request = SuggestionPrompt(
                 title: book.title, authors: book.authors, year: book.year, summary: summary, subjects: subjects
             )
@@ -124,15 +94,15 @@ enum TagSuggestionService {
         if book.tagRefs.contains(where: { $0.facet == .pace }) {
             excluded.formUnion(TagVocabulary.standard.tags(in: .pace))
         }
-        let merged = SuggestionMerger.merge(lists, excluding: excluded, limit: usedClaude ? 10 : 8)
+        let merged = SuggestionMerger.merge(lists, excluding: excluded)
 
         if merged.isEmpty && note == nil {
-            if (summary ?? "").isEmpty && subjects.isEmpty && !usedCommunity && !usedClaude {
+            if (summary ?? "").isEmpty && subjects.isEmpty && !usedCommunity {
                 note = "There's no description to read for this book yet, so nothing stood out."
             } else {
                 note = "Nothing new stood out beyond the tags this book already has."
             }
         }
-        return Outcome(suggestions: merged, summary: summary, openLibraryKey: key, usedModel: usedModel, usedCommunity: usedCommunity, usedClaude: usedClaude, note: note)
+        return Outcome(suggestions: merged, summary: summary, openLibraryKey: key, usedModel: usedModel, usedCommunity: usedCommunity, note: note)
     }
 }
